@@ -3,6 +3,7 @@
 import * as React from "react";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   StatsCard,
@@ -98,6 +99,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const activeCount = MOCK_CAMPAIGNS.filter((c) => c.status === "active").length;
   const totalBudget = MOCK_CAMPAIGNS.reduce((sum, c) => sum + c.budget, 0);
   const completedCount = MOCK_CAMPAIGNS.filter((c) => c.status === "completed").length;
@@ -213,7 +215,7 @@ export default function AdminDashboardPage() {
               data={MOCK_CAMPAIGNS as unknown as Record<string, unknown>[]}
               onRowClick={(row) => {
                 // Navigate to campaign detail
-                window.location.href = `/admin/campaigns/${row.id}`;
+                router.push(`/admin/campaigns/${row.id}`);
               }}
             />
           </div>

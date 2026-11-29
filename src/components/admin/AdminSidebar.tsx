@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   BarChart3,
@@ -65,6 +65,7 @@ export function AdminSidebar({
   userRole,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <aside
@@ -141,7 +142,7 @@ export function AdminSidebar({
           className="flex w-full items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/10 transition-colors"
           onClick={() => {
             // Sign out — in a real app this would clear session cookies
-            window.location.href = "/contact";
+            router.push("/contact");
           }}
         >
           <LogOut className="h-5 w-5 shrink-0" />

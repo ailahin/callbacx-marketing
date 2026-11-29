@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function AdminCampaignsPage() {
+  const router = useRouter();
   const activeCount = MOCK_CAMPAIGNS.filter((c) => c.status === "active").length;
   const totalBudget = MOCK_CAMPAIGNS.reduce((sum, c) => sum + c.budget, 0);
 
@@ -201,7 +203,7 @@ export default function AdminCampaignsPage() {
             ]}
             data={filteredData as unknown as Record<string, unknown>[]}
             onRowClick={(row) => {
-              window.location.href = `/admin/campaigns/${row.id}`;
+              router.push(`/admin/campaigns/${row.id}`);
             }}
           />
         </div>

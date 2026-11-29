@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, IconButton } from "@/components";
+import { Button, IconButton } from "@/components/ui/Button";
 import { CloseIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 

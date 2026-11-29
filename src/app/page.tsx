@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
@@ -318,16 +319,13 @@ export default function HomePage() {
 
                   <div className="w-full h-full bg-gradient-to-br from-brand-100 via-brand-50 to-accent-100 dark:from-brand-950/40 dark:via-neutral-900 dark:to-accent-950/30 flex items-center justify-center">
 
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-
-                    <img
-
+                    <Image
                       src="/images/hero.jpg"
-
                       alt="Creators collaborating on a brand campaign"
-
-                      className="h-full w-full object-cover"
-
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover"
                     />
 
                   </div>

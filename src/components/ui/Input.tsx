@@ -342,6 +342,15 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       onChange?.(e);
     };
 
+    // Auto-grow the textarea up to maxRows without injecting a <script> tag.
+    // Uses a layout effect so the height adjusts before paint.
+    React.useLayoutEffect(() => {
+      const el = ref && "current" in ref ? ref.current : null;
+      if (!el || !maxRows) return;
+      el.style.height = "auto";
+      el.style.height = `${Math.min(el.scrollHeight, maxRows * 24)}px`;
+    }, [value, maxRows, ref]);
+
     return (
       <div className="w-full">
         {label && (
@@ -381,21 +390,6 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             aria-describedby={describedBy}
             {...props}
           />
-          {maxRows && (
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                  const textarea = document.getElementById('${textareaId}');
-                  if (textarea) {
-                    textarea.addEventListener('input', function() {
-                      this.style.height = 'auto';
-                      this.style.height = Math.min(this.scrollHeight, ${maxRows * 24}) + 'px';
-                    });
-                  }
-                `,
-              }}
-            />
-          )}
         </div>
         <div className="flex justify-between mt-1.5">
           {error && (

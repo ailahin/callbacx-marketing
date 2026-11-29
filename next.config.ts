@@ -1,13 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Enable Turbopack for faster dev compilation (Next.js 15+)
-  turbopack: {
-    // Resolve aliases if needed
-    resolveAlias: {
-      "@/*": "./src/*",
-    },
-  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
@@ -16,6 +9,9 @@ const nextConfig: NextConfig = {
     ],
   },
   typescript: {
+    // NOTE: The legacy codebase has pre-existing type errors (FaqSection,
+    // FeatureGrid, Toggle, admin types) unrelated to the critical fixes. Keep
+    // build-time type checking disabled until those are resolved separately.
     ignoreBuildErrors: true,
   },
   // Allow HMR from network origins (e.g., 192.168.1.200)

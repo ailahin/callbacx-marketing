@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { QueryProvider } from "@/context/QueryProvider";
+import { ToastProvider } from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | CALLBACX MARKETING",
@@ -16,5 +18,11 @@ export default function AdminRouteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminLayout>{children}</AdminLayout>;
+  return (
+    <QueryProvider>
+      <ToastProvider>
+        <AdminLayout>{children}</AdminLayout>
+      </ToastProvider>
+    </QueryProvider>
+  );
 }

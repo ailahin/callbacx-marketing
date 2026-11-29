@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+
+// React Query DevTools are development-only. Importing them unconditionally
+// ships ~100KB+ of devtools code to every production visitor, so the import is
+// deferred behind a dynamic import gated on NODE_ENV.
+const ReactQueryDevtools = process.env.NODE_ENV === "development"
+  ? React.lazy(() =>
+      import("@tanstack/react-query-devtools").then((m) => ({
+        default: m.ReactQueryDevtools,
+      }))
+    )
+  : null;
 
 function makeQueryClient() {
   return new QueryClient({
@@ -36,7 +46,11 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <ReactQueryDevtools initialIsOpen={false} />
+      {ReactQueryDevtools ? (
+        <React.Suspense fallback={null}>
+          <ReactQueryDevtools initialIsOpen={false} />
+        </React.Suspense>
+      ) : null}
     </QueryClientProvider>
   );
 }
