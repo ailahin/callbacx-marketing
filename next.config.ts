@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Tree-shake barrel icon/util imports so only used icons ship to the client.
+  experimental: {
+    optimizePackageImports: ["lucide-react", "@tanstack/react-query"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
