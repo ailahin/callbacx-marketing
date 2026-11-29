@@ -115,7 +115,7 @@ export function LayersIcon({ className = "h-5 w-5" }: { className?: string }) {
 export function StarIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927a.3.3 0 00-.52 0l-1.504 1.13a.3.3 0 01-.42.347L4.538 7.13a.3.3 0 00-.164.537l1.185 1.835a.3.3 0 01.282.347l1.815-.673a.3.3 0 00.282-.347l.263-1.427a.3.3 0 01.42-.347L12 7.7l2.144-.977a.3.3 0 01.282.347l.263 1.427a.3.3 0 01-.42.347l-1.815.673a.3.3 0 00-.282.347l-1.185-1.835a.3.3 0 01-.164-.537l-1.13-1.13a.3.3 0 01-.164-.537l1.185-1.835a.3.3 0 00-.164-.537z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.48 3.5a.56.56 0 011 0l2.13 4.31a.56.56 0 00.42.31l4.76.69a.56.56 0 01.31.96l-3.44 3.35a.56.56 0 00-.16.5l.81 4.74a.56.56 0 01-.81.59L12.6 17.6a.56.56 0 00-.52 0l-4.25 2.24a.56.56 0 01-.81-.59l.81-4.74a.56.56 0 00-.16-.5L4.2 10.66a.56.56 0 01.31-.96l4.76-.69a.56.56 0 00.42-.31l2.13-4.31z" />
     </svg>
   );
 }
@@ -139,7 +139,7 @@ export function ImageIcon({ className = "h-5 w-5" }: { className?: string }) {
 export function GlobeIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2 12a10 10 0 1120 0A10 10 0 012 12zM12 2a10 10 0 00-9.958 10.747l.477.213A10 10 0 0022 12a10 10 0 00-10.022-8.978l-.477.213A10 10 0 0012 2z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18M12 3a14.5 14.5 0 010 18" />
     </svg>
   );
 }
@@ -156,7 +156,7 @@ export function PlayIcon({ className = "h-5 w-5" }: { className?: string }) {
 export function LinkIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.19 8.688a4 4 0 013.412 0l1.91 1.91a4 4 0 010 5.656l-1.91 1.91a4 4 0 01-5.656 0l-1.91-1.91a4 4 0 010-5.656zM5.81 19.181l1.91-1.91a4 4 0 000-5.656l-1.91-1.91a4 4 0 00-5.656 0l-1.91 1.91a4 4 0 000 5.656l1.91 1.91a4 4 0 005.656 0z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.19 8.688a4 4 0 011.242 7.244l-4.5 4.5a4 4 0 01-5.656-5.656l1.91-1.91M10.81 15.312a4 4 0 01-1.242-7.244l4.5-4.5a4 4 0 015.656 5.656l-1.91 1.91" />
     </svg>
   );
 }

@@ -41,7 +41,7 @@ export function StatsCard({
   value,
   change,
   trend = "neutral",
-  icon: Icon,
+  icon,
   color = "brand",
   subtitle,
 }: StatsCardProps) {
@@ -52,7 +52,7 @@ export function StatsCard({
     <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-5 shadow-sm dark:border-neutral-800 hover:shadow-md transition-shadow group">
       <div className="flex items-start justify-between mb-3">
         <div className={`flex-shrink-0 p-2.5 rounded-xl ${config.bg} ${config.text}`}>
-          {React.createElement(Icon)}
+          {icon}
         </div>
         {change && (
           <span className={cn("text-xs font-semibold", changeColor)}>

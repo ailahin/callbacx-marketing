@@ -1,21 +1,31 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageHero } from "@/components/sections/PageHero";
-import { FeatureGrid, FeatureCard } from "@/components/sections/FeatureGrid";
+import { Section } from "@/components/sections/Section";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
-import { FaqSection, FaqItem, StatsSection } from "@/components/sections/FaqSection";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
-import { TargetIcon, UsersIcon, MailIcon, DocumentIcon, PlayIcon, EyeIcon, ShieldIcon } from "@/components/ui/icons";
+import {
+  UsersIcon,
+  TargetIcon,
+  LinkIcon,
+  ShieldIcon,
+  TrendingUpIcon,
+  MailIcon,
+  CheckIcon,
+  ArrowRightIcon,
+} from "@/components/ui/icons";
 
 export const metadata: Metadata = {
-  title: "Services | Influencer Marketing Agency",
-  description: "CALLBACX MARKETING agency services: campaign strategy, influencer discovery and vetting, deal negotiation, contracting, campaign management by email, and performance reporting.",
+  title: "Our Services | Influencer Marketing Agency",
+  description:
+    "Callbacx Marketing is a full-service influencer marketing agency. We help brands build meaningful partnerships with creators through strategic influencer sourcing, professional negotiation and complete campaign management.",
   openGraph: {
-    title: "Services | CALLBACX MARKETING",
-    description: "CALLBACX MARKETING agency services: campaign strategy, influencer discovery and vetting, deal negotiation, contracting, campaign management by email, and performance reporting.",
+    title: "Our Services | CALLBACX MARKETING",
+    description:
+      "Callbacx Marketing is a full-service influencer marketing agency. We help brands build meaningful partnerships with creators through strategic influencer sourcing, professional negotiation and complete campaign management.",
     type: "website",
   },
 };
@@ -24,73 +34,86 @@ const services = [
   {
     icon: <UsersIcon />,
     title: "Influencer Marketing",
-    description: "We put your product in the hands of creators people already trust. Not ads. Recommendations.",
-    details: ["Creator sourcing", "Audience fit", "Brand safety", "Campaign management"],
-  },
-  {
-    icon: <PlayIcon />,
-    title: "Viral Campaigns",
-    description: "One video. Millions of views. We plan the hook, the trend, the timing.",
-    details: ["Hook strategy", "Trend research", "Timing", "Distribution"],
+    description:
+      "Reach your target audience through creators who have built genuine relationships with their followers. We identify suitable influencers and manage campaigns aligned with your brand objectives.",
+    details: [
+      "Influencer research and sourcing",
+      "Audience analysis and suitability",
+      "Brand safety assessment",
+      "Campaign planning and management",
+    ],
   },
   {
     icon: <TargetIcon />,
-    title: "Brand Collabs",
-    description: "We find the right creator, negotiate the deal, manage everything. You just get sales.",
-    details: ["Creator matching", "Negotiation", "Contracts", "Reporting"],
+    title: "Influencer Campaign Strategy",
+    description:
+      "Every successful campaign starts with a clear strategy. We help develop campaign concepts, identify the right approach and coordinate creator-led content to maximise its potential.",
+    details: [
+      "Campaign concept development",
+      "Creative direction and content planning",
+      "Trend and audience research",
+      "Campaign coordination",
+    ],
+  },
+  {
+    icon: <LinkIcon />,
+    title: "Brand Partnerships & Collaborations",
+    description:
+      "We bring brands and influencers together to create valuable commercial partnerships. From initial introductions to final agreements, we manage the relationship and negotiations.",
+    details: [
+      "Brand and creator matching",
+      "Partnership outreach and introductions",
+      "Rate and contract negotiation",
+      "Partnership coordination",
+    ],
+  },
+  {
+    icon: <ShieldIcon />,
+    title: "Campaign Management & Reporting",
+    description:
+      "We oversee campaign delivery, coordinate communication and evaluate performance. Our reporting helps brands understand campaign results and identify opportunities for improvement.",
+    details: [
+      "Campaign coordination",
+      "Content and deliverable management",
+      "Performance analysis",
+      "Reporting and recommendations",
+    ],
   },
 ];
 
 const howItWorks = [
   {
     number: "01",
-    title: "You contact us",
-    description: "Brands and influencers reach out by email or contact form. No accounts, no dashboards, no sign-up.",
+    title: "Initial Consultation",
+    description: "Tell us about your brand, campaign objectives, target audience and budget.",
+    icon: <MailIcon />,
   },
   {
     number: "02",
-    title: "We learn your goals",
-    description: "We discuss your campaign objectives, audience, budget, and timeline over secure email.",
+    title: "Research & Matching",
+    description: "We identify suitable creators or brand partners based on your requirements.",
+    icon: <UsersIcon />,
   },
   {
     number: "03",
-    title: "We source and negotiate",
-    description: "We find the right partners, negotiate the deal, and put the agreement in writing.",
+    title: "Negotiation & Planning",
+    description: "We manage introductions, negotiate terms and establish campaign deliverables.",
+    icon: <LinkIcon />,
   },
   {
     number: "04",
-    title: "We manage the campaign",
-    description: "Briefs, content approval, and publishing are coordinated by email from start to finish.",
+    title: "Campaign Execution",
+    description: "We coordinate content, communication, approvals and campaign delivery.",
+    icon: <ShieldIcon />,
   },
   {
     number: "05",
-    title: "We report results",
-    description: "You receive a clear performance report with insights for your next campaign.",
+    title: "Performance & Reporting",
+    description: "We review available campaign data and provide performance reports and recommendations.",
+    icon: <TrendingUpIcon />,
   },
 ];
 
-const faqs = [
-  {
-    question: "Is CALLBACX MARKETING a marketplace?",
-    answer: "No. We are an agency. We find brands, find influencers, negotiate deals, and manage campaigns by email. Brands and influencers do not log in, do not have dashboards, and do not discover each other on this website.",
-  },
-  {
-    question: "Do brands or influencers need accounts?",
-    answer: "No. There are no accounts, no registrations, and no logins. You simply contact us and we manage everything.",
-  },
-  {
-    question: "How is campaign data handled?",
-    answer: "We collect only what is needed to run your campaign (names, emails, briefs, performance metrics). Data is handled securely, never sold, and deleted when no longer needed.",
-  },
-  {
-    question: "Do you provide reporting?",
-    answer: "Yes. We act as your data analyst — tracking reach, engagement, clicks, and conversions — and deliver a clear performance report with insights and recommendations.",
-  },
-  {
-    question: "Is the process sustainable?",
-    answer: "Yes. Everything runs by email — no portals, no paper, no unnecessary data storage. A paperless, digital-first workflow with a smaller footprint.",
-  },
-];
 
 export default function ServicesPage() {
   return (
@@ -104,60 +127,81 @@ export default function ServicesPage() {
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <PageHero
-          title="We Don't Do Marketing. We Do Attention."
-          description="People don't buy what they don't see. We make sure they see YOU."
+          title="Influencer Marketing That Connects Brands With The Right Audiences."
+          description="We help brands build meaningful partnerships with creators through strategic influencer sourcing, professional negotiation and complete campaign management."
           imagePosition="none"
-          cta={{ label: "Get My Viral Plan", href: "/contact" }}
+          removeBottomPadding
         />
 
-        <section id="services" className="py-20 lg:py-28">
-          <SectionTitle title="What we offer" textAlign="center" />
-          <FeatureGrid items={services} />
-        </section>
+        <Section padding="lg" id="services" className="pb-4 lg:pb-6">
+          <SectionTitle title="What We Offer" textAlign="center" />
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 lg:gap-5">
+            {services.map((cap) => (
+              <div
+                key={cap.title}
+                className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-brand-200 dark:border-neutral-800 dark:hover:border-brand-800 transition-all duration-300"
+              >
+                <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+                  {cap.icon}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base sm:text-lg font-semibold text-text-primary group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-text-secondary leading-relaxed">{cap.description}</p>
+                  {cap.details && cap.details.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-1.5">
+                      {cap.details.map((detail) => (
+                        <li
+                          key={detail}
+                          className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-secondary ring-1 ring-border-subtle dark:ring-neutral-800"
+                        >
+                          <CheckIcon className="h-3 w-3 text-sage-600 dark:text-sage-400" />
+                          {detail}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center self-start rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
+              </div>
+            ))}
+          </div>
+        </Section>
 
-        <section id="process" className="py-20 lg:py-28 bg-surface-subtle/50 dark:bg-surface-subtle/30">
+        <Section padding="lg" bg="subtle" id="process" className="pb-4 lg:pb-6">
           <SectionTitle
             id="process-heading"
-            title="How we work"
-            description="A simple, transparent, email-based process — no platforms, no portals, no logins."
+            title="How We Work"
+            description="From the first conversation to the final report, our team manages the entire collaboration process."
             textAlign="center"
           />
-          <ProcessSteps steps={howItWorks} />
-        </section>
+          <ProcessSteps steps={howItWorks} orientation="vertical" className="mt-12" />
+        </Section>
 
-        <StatsSection
-          title="Agency-backed reporting"
-          description="We don't hand you a dashboard — we analyze the data and deliver insights."
-          stats={[
-            { value: "6", label: "Core services", icon: <ShieldIcon /> },
-            { value: "5", label: "Process steps", icon: <MailIcon /> },
-            { value: "0", label: "Member dashboards", icon: <UsersIcon /> },
-            { value: "100", label: "% email-managed", icon: <PlayIcon /> },
-          ]}
-        />
-
-        <FaqSection
-          title="Frequently asked questions"
-          description="Everything you need to know about working with CALLBACX MARKETING."
-          items={faqs}
-        />
-
-        <section id="cta" className="py-12 lg:py-16">
-          <div className="rounded-3xl bg-surface border border-border-subtle p-10 lg:p-16 text-center shadow-sm dark:border-neutral-800">
-            <h2 className="text-h2 font-bold mb-4 text-text-primary">Which service fits your campaign?</h2>
-            <p className="text-text-secondary mb-8 max-w-xl mx-auto leading-relaxed">
-              Tell us about your goals and we will recommend the right services and partners.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" variant="primary">
-                <Link href="/contact">Start a Campaign</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/about">Learn About Us</Link>
+        <Section padding="lg" id="cta">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-brand-700 p-10 lg:p-16 text-center text-neutral-0 shadow-lg shadow-brand">
+            <div className="pointer-events-none absolute -top-16 -right-10 h-64 w-64 rounded-full bg-accent-500/20 blur-3xl" aria-hidden="true" />
+            <div className="relative z-10">
+              <h2 className="text-h2 font-bold mb-4">Let's Find the Right Service for You</h2>
+              <p className="text-brand-100 mb-8 max-w-xl mx-auto leading-relaxed">
+                Whether you're looking to launch an influencer campaign, establish brand partnerships or explore new
+                collaboration opportunities, our team is ready to help.
+              </p>
+              <p className="font-semibold mb-8">Get in touch with Callbacx Marketing.</p>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-2 border-white bg-white text-brand-700 hover:border-white hover:bg-brand-50 hover:text-brand-700 dark:border-white dark:bg-white dark:text-brand-700"
+              >
+                <Link href="/contact">Get in Touch</Link>
               </Button>
             </div>
           </div>
-        </section>
+        </Section>
 
         <SiteFooter />
       </main>

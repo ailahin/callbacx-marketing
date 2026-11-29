@@ -239,22 +239,25 @@ export default function AdminCampaignDetailPage() {
       {/* Key Metrics */}
       <SectionTitle title="Key Performance Metrics" textAlign="left" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {metrics.map((m) => (
-          <StatsCard
-            key={m.name}
-            title={m.name}
-            value={m.name === "Reach" || m.name === "Impressions" || m.name === "Conversions" ? m.value.toLocaleString() : m.value}
-            change={{ value: m.change, positive: m.positive }}
-            trend={m.positive ? "up" : "down"}
-            icon={() => {
-              if (m.name === "Engagement Rate") return <TargetIcon className="h-5 w-5" />;
-              if (m.name === "Reach") return <UsersIcon className="h-5 w-5" />;
-              if (m.name === "Impressions") return <EyeIcon className="h-5 w-5" />;
-              return <DollarSignIcon className="h-5 w-5" />;
-            }}
-            color="brand"
-          />
-        ))}
+        {metrics.map((m) => {
+          let metricIcon: React.ReactNode;
+          if (m.name === "Engagement Rate") metricIcon = <TargetIcon className="h-5 w-5" />;
+          else if (m.name === "Reach") metricIcon = <UsersIcon className="h-5 w-5" />;
+          else if (m.name === "Impressions") metricIcon = <EyeIcon className="h-5 w-5" />;
+          else metricIcon = <DollarSignIcon className="h-5 w-5" />;
+
+          return (
+            <StatsCard
+              key={m.name}
+              title={m.name}
+              value={m.name === "Reach" || m.name === "Impressions" || m.name === "Conversions" ? m.value.toLocaleString() : m.value}
+              change={{ value: m.change, positive: m.positive }}
+              trend={m.positive ? "up" : "down"}
+              icon={metricIcon}
+              color="brand"
+            />
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -333,12 +336,12 @@ export default function AdminCampaignDetailPage() {
           { key: "value", label: "Value" },
           { key: "change", label: "Change" },
         ]}
-        data={metrics.map((m, i) => ({
+        data={(metrics.map((m, i) => ({
           id: i.toString(),
           metric: m.name,
           value: m.name === "Engagement Rate" ? `${m.value}%` : m.value.toLocaleString(),
           change: m.change,
-        }))}
+        }))) as unknown as Record<string, unknown>[]}
       />
     </div>
   );

@@ -154,7 +154,7 @@ export default function AdminReportsPage() {
         <StatsCard
           title="Total Budget"
           value={`$${totalBudget.toLocaleString()}`}
-          icon={() => <ShieldIcon className="h-5 w-5" />}
+          icon={<ShieldIcon className="h-5 w-5" />}
           color="brand"
         />
         <StatsCard
@@ -162,19 +162,19 @@ export default function AdminReportsPage() {
           value={`$${totalSpend.toLocaleString()}`}
           change={{ value: `(${((totalSpend / totalBudget) * 100).toFixed(1)}% of budget)`, positive: false }}
           trend="down"
-          icon={() => <DollarSignIcon className="h-5 w-5" />}
+          icon={<DollarSignIcon className="h-5 w-5" />}
           color="accent"
         />
         <StatsCard
           title="Total Reach"
           value={totalReach.toLocaleString()}
-          icon={() => <UsersIcon className="h-5 w-5" />}
+          icon={<UsersIcon className="h-5 w-5" />}
           color="sage"
         />
         <StatsCard
           title="Total Conversions"
           value={totalConversions.toLocaleString()}
-          icon={() => <TargetIcon className="h-5 w-5" />}
+          icon={<TargetIcon className="h-5 w-5" />}
           color="brand"
         />
         <StatsCard
@@ -182,7 +182,7 @@ export default function AdminReportsPage() {
           value={avgROI.toFixed(2)}
           change={{ value: "+0.4 vs last quarter", positive: true }}
           trend="up"
-          icon={() => <TrendingUpIcon className="h-5 w-5" />}
+          icon={<TrendingUpIcon className="h-5 w-5" />}
           color="sage"
         />
       </div>
@@ -288,11 +288,14 @@ export default function AdminReportsPage() {
               {
                 key: "status",
                 label: "Status",
-                format: (value) => (
-                  <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium", STATUS_COLORS[value as string])}>
-                    {value.charAt(0).toUpperCase() + value.slice(1)}
-                  </span>
-                ),
+                format: (value) => {
+                  const str = String(value ?? "");
+                  return (
+                    <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium", STATUS_COLORS[str as keyof typeof STATUS_COLORS])}>
+                      {str.charAt(0).toUpperCase() + str.slice(1)}
+                    </span>
+                  );
+                },
               },
               { key: "budget", label: "Budget", format: (v) => `$${Number(v).toLocaleString()}` },
               { key: "spend", label: "Spend", format: (v) => `$${Number(v).toLocaleString()}` },
@@ -301,7 +304,7 @@ export default function AdminReportsPage() {
               { key: "conversions", label: "Conversions", format: (v) => Number(v).toLocaleString() },
               { key: "roi", label: "ROI", format: (v) => `${Number(v).toFixed(2)}x` },
             ]}
-            data={MOCK_REPORTS.map((r) => ({
+            data={(MOCK_REPORTS.map((r) => ({
               id: r.id,
               campaignName: r.campaignName,
               brand: r.brand,
@@ -313,7 +316,7 @@ export default function AdminReportsPage() {
               engagement: r.engagement,
               conversions: r.conversions,
               roi: r.roi,
-            }))}
+            }))) as unknown as Record<string, unknown>[]}
           />
         </div>
       </div>

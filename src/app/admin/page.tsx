@@ -3,6 +3,7 @@
 import * as React from "react";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { cn } from "@/lib/utils";
 import {
   StatsCard,
   DataTable,
@@ -143,7 +144,7 @@ export default function AdminDashboardPage() {
           value={MOCK_CAMPAIGNS.length}
           change={{ value: "+12% vs last month", positive: true }}
           trend="up"
-          icon={() => <MailIcon className="h-5 w-5" />}
+          icon={<MailIcon className="h-5 w-5" />}
           color="brand"
           subtitle="Campaigns managed this quarter"
         />
@@ -152,7 +153,7 @@ export default function AdminDashboardPage() {
           value={activeCount}
           change={{ value: "+3 this week", positive: true }}
           trend="up"
-          icon={() => <PlayIcon className="h-5 w-5" />}
+          icon={<PlayIcon className="h-5 w-5" />}
           color="sage"
           subtitle="Currently running campaigns"
         />
@@ -161,7 +162,7 @@ export default function AdminDashboardPage() {
           value={`$${totalBudget.toLocaleString()}`}
           change={{ value: "+8% vs last quarter", positive: true }}
           trend="up"
-          icon={() => <ShieldIcon className="h-5 w-5" />}
+          icon={<ShieldIcon className="h-5 w-5" />}
           color="accent"
           subtitle="Combined campaign budgets"
         />
@@ -170,7 +171,7 @@ export default function AdminDashboardPage() {
           value={completedCount}
           change={{ value: "+2 this month", positive: true }}
           trend="up"
-          icon={() => <UsersIcon className="h-5 w-5" />}
+          icon={<UsersIcon className="h-5 w-5" />}
           color="neutral"
           subtitle="Successfully delivered campaigns"
         />
@@ -209,7 +210,7 @@ export default function AdminDashboardPage() {
                 { key: "budget", label: "Budget", sortable: true, format: (v) => `$${Number(v).toLocaleString()}` },
                 { key: "createdAt", label: "Created", sortable: true, format: (v) => new Date(String(v)).toLocaleDateString() },
               ]}
-              data={MOCK_CAMPAIGNS}
+              data={MOCK_CAMPAIGNS as unknown as Record<string, unknown>[]}
               onRowClick={(row) => {
                 // Navigate to campaign detail
                 window.location.href = `/admin/campaigns/${row.id}`;

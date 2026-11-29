@@ -3,55 +3,130 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
-import { FeatureGrid, FeatureCard } from "@/components/sections/FeatureGrid";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
-import { SparklesIcon, MailIcon, ShieldIcon, GlobeIcon } from "@/components/ui/icons";
+import {
+  UsersIcon,
+  ShieldIcon,
+  TrendingUpIcon,
+  MailIcon,
+  CheckIcon,
+  ArrowRightIcon,
+} from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   title: "For Influencers | Influencer Marketing Agency",
-  description: "CALLBACX MARKETING works with influencers. We find brands, negotiate deals, and manage your campaigns by email — no influencer dashboard or application portal required.",
+  description:
+    "Your content deserves the right opportunities. We connect creators with brands that align with their niche, audience and values. Let us handle the outreach, negotiations and campaign coordination while you focus on creating great content.",
   openGraph: {
     title: "For Influencers | CALLBACX MARKETING",
-    description: "CALLBACX MARKETING works with influencers. We find brands, negotiate deals, and manage your campaigns by email — no influencer dashboard or application portal required.",
+    description:
+      "Your content deserves the right opportunities. We connect creators with brands that align with their niche, audience and values. Let us handle the outreach, negotiations and campaign coordination while you focus on creating great content.",
     type: "website",
   },
 };
 
-const influencerBenefits = [
+const benefits = [
   {
-    icon: <GlobeIcon />,
-    title: "We find the brands",
-    description: "We research and outreach to brands that fit your content, your voice, and your audience — you do not bid or browse for work.",
-    details: ["Brand research", "Outreach & pitching", "Partnership fit", "Relationship building"],
+    icon: <UsersIcon />,
+    title: "We Find the Right Brands",
+    description: "We identify and approach brands that align with your content, audience and personal style.",
+    details: [
+      "Brand research and sourcing",
+      "Partnership opportunities",
+      "Audience and niche alignment",
+      "Long-term brand relationships",
+    ],
+  },
+  {
+    icon: (
+      <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+          d="M13.19 8.688a4 4 0 011.242 7.244l-4.5 4.5a4 4 0 01-5.656-5.656l1.91-1.91M10.81 15.312a4 4 0 01-1.242-7.244l4.5-4.5a4 4 0 015.656 5.656l-1.91 1.91"
+        />
+      </svg>
+    ),
+    title: "We Negotiate on Your Behalf",
+    description:
+      "We handle partnership discussions and negotiate the terms of your collaborations, including rates and deliverables.",
+    details: [
+      "Rate negotiation",
+      "Content deliverables",
+      "Usage rights",
+      "Payment terms and timelines",
+    ],
   },
   {
     icon: <ShieldIcon />,
-    title: "We negotiate fair rates",
-    description: "We handle rates, deliverables, usage rights, and contracts so you get paid fairly for every campaign.",
-    details: ["Rate negotiation", "Deliverable terms", "Usage rights", "Payment terms"],
+    title: "We Manage Your Campaigns",
+    description:
+      "We coordinate the details of your brand collaborations, keeping communication and campaign delivery organised.",
+    details: [
+      "Campaign briefs",
+      "Brand communication",
+      "Content coordination and approvals",
+      "Publishing schedules",
+    ],
   },
   {
-    icon: <MailIcon />,
-    title: "We manage the campaign",
-    description: "Briefs, content approval, scheduling, and reporting are coordinated by email. No dashboard to log into.",
-    details: ["Creative briefs", "Content approval", "Scheduling", "Reporting"],
-  },
-  {
-    icon: <SparklesIcon />,
-    title: "No application, no portal",
-    description: "Influencers do not have accounts. Just contact us and tell us about your content and the brands you want to work with.",
-    details: ["No registration", "No stored credentials", "Email-first coordination"],
+    icon: <TrendingUpIcon />,
+    title: "We Help You Understand Your Results",
+    description:
+      "We review available campaign performance data and provide insights into how your collaborations perform.",
+    details: [
+      "Reach and engagement analysis",
+      "Campaign performance reports",
+      "Audience insights",
+      "Recommendations for future collaborations",
+    ],
   },
 ];
 
-const influencerSteps = [
-  { number: "01", title: "Contact us", description: "Email us or use the contact form and tell us about your content, audience, and the brands you would love to work with." },
-  { number: "02", title: "We match you", description: "We connect you with brands whose campaigns fit your community and negotiate the deal on your behalf." },
-  { number: "03", title: "Create and approve", description: "You produce the content and review the brief before anything goes live." },
-  { number: "04", title: "Get paid", description: "Deliver the campaign and we handle reporting and payment terms agreed in your contract." },
+const howItWorks = [
+  {
+    number: "01",
+    title: "Introduce Yourself",
+    description:
+      "Submit your details through our influencer enquiry form. Tell us about your content, audience and social media platforms.",
+    icon: <MailIcon />,
+  },
+  {
+    number: "02",
+    title: "We Review Your Profile",
+    description:
+      "Our team reviews your content, audience, niche and suitability for potential brand partnerships.",
+    icon: <UsersIcon />,
+  },
+  {
+    number: "03",
+    title: "We Find Opportunities",
+    description:
+      "When a suitable opportunity arises, we contact you, discuss the campaign and negotiate the partnership terms.",
+    icon: (
+      <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" strokeWidth={1.8} />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-4.35-4.35" />
+      </svg>
+    ),
+  },
+  {
+    number: "04",
+    title: "Create & Collaborate",
+    description:
+      "Once the partnership is agreed, we coordinate the campaign and keep you informed throughout the process.",
+    icon: <ShieldIcon />,
+  },
+  {
+    number: "05",
+    title: "Complete Your Campaign",
+    description: "Deliver the agreed content and receive payment according to the terms of your partnership agreement.",
+    icon: <TrendingUpIcon />,
+  },
 ];
 
 export default function ForInfluencersPage() {
@@ -67,44 +142,79 @@ export default function ForInfluencersPage() {
       <main id="main-content" className="flex-1">
         <PageHero
           title="Get Brand Deals Without Chasing Brands."
-          description="Join Callbacx. When a brand needs a creator like you, we reach out to you first."
-          cta={{ label: "Contact Us", href: "/contact" }}
+          description="Your content deserves the right opportunities. We connect creators with brands that align with their niche, audience and values. Let us handle the outreach, negotiations and campaign coordination while you focus on creating great content."
           imagePosition="none"
+          removeBottomPadding
         />
 
-        <Section padding="xl" id="benefits">
-          <SectionTitle
-            id="why-influencers-heading"
-            title="Why influencers work with CALLBACX MARKETING"
-            description="Agency representation, not a self-serve marketplace."
-            textAlign="center"
-          />
-          <FeatureGrid items={influencerBenefits} />
+        <Section padding="lg" id="benefits">
+          <SectionTitle title="Why Influencers Work With Callbacx" textAlign="center" />
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 lg:gap-5">
+            {benefits.map((cap) => (
+              <div
+                key={cap.title}
+                className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-brand-200 dark:border-neutral-800 dark:hover:border-brand-800 transition-all duration-300"
+              >
+                <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+                  {cap.icon}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base sm:text-lg font-semibold text-text-primary group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-text-secondary leading-relaxed">{cap.description}</p>
+                  {cap.details && cap.details.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-1.5">
+                      {cap.details.map((detail) => (
+                        <li
+                          key={detail}
+                          className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-secondary ring-1 ring-border-subtle dark:ring-neutral-800"
+                        >
+                          <CheckIcon className="h-3 w-3 text-sage-600 dark:text-sage-400" />
+                          {detail}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center self-start rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
+              </div>
+            ))}
+          </div>
         </Section>
 
-        <Section padding="xl" bg="subtle" id="process">
+        <Section padding="lg" bg="subtle" id="process">
           <SectionTitle
-            id="how-influencers-heading"
-            title="How it works for influencers"
-            description="You focus on content. We handle the business side."
+            id="process-heading"
+            title="How It Works for Influencers"
+            description="A straightforward process to help you access relevant brand opportunities."
             textAlign="center"
           />
-          <ProcessSteps steps={influencerSteps} />
+          <ProcessSteps steps={howItWorks} orientation="vertical" className="mt-12" />
         </Section>
 
         <Section padding="lg" id="cta">
-          <div className="rounded-3xl bg-brand-600 p-10 lg:p-16 text-neutral-0 shadow-lg shadow-brand overflow-hidden relative text-center">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-brand-700 p-10 lg:p-16 text-center text-neutral-0 shadow-lg shadow-brand">
+            <div className="pointer-events-none absolute -top-16 -right-10 h-64 w-64 rounded-full bg-accent-500/20 blur-3xl" aria-hidden="true" />
             <div className="relative z-10">
-              <h2 className="text-h2 font-bold mb-4">Want us to represent you?</h2>
-              <p className="text-brand-100 mb-8 max-w-xl mx-auto leading-relaxed">
-                Tell us about your content and the brands you want to work with. We will review your inquiry
-                and get back to you by email.
+              <h2 className="text-h2 font-bold mb-4">Want Us to Connect You With Brands?</h2>
+              <p className="text-brand-100 mb-4 max-w-xl mx-auto leading-relaxed">
+                Tell us about yourself, your content and the brands you'd love to work with.
               </p>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/contact">Contact Us</Link>
+              <p className="text-brand-100 mb-8 max-w-xl mx-auto leading-relaxed">
+                Submit your details and let our team explore potential collaboration opportunities with you.
+              </p>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-2 border-white bg-white text-brand-700 hover:border-white hover:bg-brand-50 hover:text-brand-700 dark:border-white dark:bg-white dark:text-brand-700"
+              >
+                <Link href="/for-influencers/apply">Become a Callbacx Creator</Link>
               </Button>
             </div>
-            <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-700/30 rounded-full blur-[80px]" aria-hidden="true" />
           </div>
         </Section>
 

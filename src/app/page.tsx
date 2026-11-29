@@ -1,319 +1,662 @@
 import type { Metadata } from "next";
+
 import { SiteHeader } from "@/components/layout/SiteHeader";
+
 import { SiteFooter } from "@/components/layout/SiteFooter";
+
 import { Section, SectionGrid } from "@/components/sections/Section";
+
 import { FeatureGrid, FeatureCard } from "@/components/sections/FeatureGrid";
+
 import { ProcessSteps, ProcessStep } from "@/components/sections/ProcessSteps";
+
 import { CTABand, MailCTA } from "@/components/sections/CTABand";
+
 import { StatsSection } from "@/components/sections/FaqSection";
+
 import { SectionTitle } from "@/components/ui/SectionTitle";
+
 import { Button } from "@/components/ui/Button";
+
 import Link from "next/link";
+
 import {
-  SparklesIcon,
+
   UsersIcon,
+
   MailIcon,
+
   TargetIcon,
+
   ShieldIcon,
+
   TrendingUpIcon,
+
   GlobeIcon,
+
+  MapPinIcon,
+
+  LinkIcon,
+
+  DocumentIcon,
+
+  ImageIcon,
+
+  CheckIcon,
+
   ArrowRightIcon,
+
 } from "@/components/ui/icons";
 
+
+
 export const metadata: Metadata = {
+
   title: "CALLBACX MARKETING | Influencer Marketing Agency",
-  description: "CALLBACX MARKETING is a premium influencer marketing agency. We find brands, find influencers, negotiate deals, and manage customer campaigns by email â no dashboards, no logins, no self-serve marketplace.",
+
+  description: "CALLBACX MARKETING is a premium influencer marketing agency. We connect brands with the right influencers, develop and negotiate partnerships, and manage and measure influencer marketing campaigns.",
+
   keywords: ["influencer marketing agency", "creator partnerships", "brand campaigns", "campaign management", "influencer management", "data reporting", "sustainable marketing"],
+
   openGraph: {
+
     title: "CALLBACX MARKETING | Influencer Marketing Agency",
-    description: "CALLBACX MARKETING is a premium influencer marketing agency. We find brands, find influencers, negotiate deals, and manage customer campaigns by email â no dashboards, no logins, no self-serve marketplace.",
+
+    description: "CALLBACX MARKETING is a premium influencer marketing agency. We connect brands with the right influencers, develop and negotiate partnerships, and manage and measure influencer marketing campaigns.",
+
     type: "website",
+
   },
+
 };
 
+
+
 const capabilities = [
+
   {
-    icon: <TargetIcon />,
-    title: "We find brands",
-    description: "We research and outreach to brands that fit your niche and audience, so you spend less time prospecting and more time creating.",
-    details: ["Brand research", "Outreach & pitching", "Partnership fit", "Relationship building"],
-  },
-  {
+
     icon: <UsersIcon />,
-    title: "We find influencers",
-    description: "We source and vet influencers for audience quality, authentic engagement, and brand fit â no self-serve discovery required.",
-    details: ["Influencer sourcing", "Audience vetting", "Engagement audit", "Brand safety"],
+
+    title: "Brand & Influencer Matching",
+
+    description: "We identify and connect brands with creators who align with their audience, niche and campaign objectives.",
+
+    details: ["Audience and niche alignment", "Creator research and vetting", "Brand suitability assessment", "Campaign goal matching"],
+
   },
+
   {
-    icon: <MailIcon />,
-    title: "We negotiate deals",
-    description: "Rates, deliverables, usage rights, and timelines are negotiated by us on your behalf â neither side negotiates alone.",
-    details: ["Rate negotiation", "Deliverable terms", "Usage rights", "Timelines"],
+
+    icon: <LinkIcon />,
+
+    title: "Partnership Development",
+
+    description: "We build relationships and create collaboration opportunities between brands and influencers.",
+
+    details: ["Brand and creator outreach", "Partnership introductions", "Deal development", "Long-term relationship building"],
+
   },
+
   {
+
     icon: <ShieldIcon />,
-    title: "We manage campaigns",
-    description: "From brief to content approval to reporting, we run customer campaigns by email. Paperless, secure, and accountable.",
-    details: ["Creative briefs", "Content approval", "Scheduling", "Performance reporting"],
+
+    title: "Campaign Management",
+
+    description: "We manage every stage of the campaign, ensuring clear communication and smooth delivery.",
+
+    details: ["Campaign planning", "Deal and deliverable coordination", "Content coordination and approvals", "Campaign delivery"],
+
   },
+
+  {
+
+    icon: <TrendingUpIcon />,
+
+    title: "Performance & Reporting",
+
+    description: "We analyse campaign results and provide clear insights to help brands understand performance and improve future campaigns.",
+
+    details: ["Reach and engagement analysis", "Click and conversion tracking", "Campaign performance reports", "Insights and recommendations"],
+
+  },
+
 ];
+
+const industries = [
+
+  {
+
+    name: "Fashion & Apparel",
+
+    image: "",
+
+  },
+
+  {
+
+    name: "Beauty & Skincare",
+
+    image: "",
+
+  },
+
+  {
+
+    name: "Food & Beverage",
+
+    image: "",
+
+  },
+
+  {
+
+    name: "Technology & Electronics",
+
+    image: "",
+
+  },
+
+  {
+
+    name: "Fitness & Wellness",
+
+    image: "",
+
+  },
+
+  {
+
+    name: "Travel & Hospitality",
+
+    image: "",
+
+  },
+
+];
+
+
 
 const howItWorks = [
+
   {
+
     number: "01",
-    title: "You contact us",
-    description: "Brands and influencers reach out by email or contact form. No accounts, no dashboards, no sign-up.",
+
+    title: "Get in Touch",
+
+    description: "Tell us about your brand, content or collaboration goals.",
+
     icon: <MailIcon />,
+
   },
+
   {
+
     number: "02",
-    title: "We learn your goals",
-    description: "We discuss your campaign objectives, audience, budget, and timeline over secure email.",
+
+    title: "Understand Your Goals",
+
+    description: "We discuss your objectives, target audience, budget and expectations.",
+
     icon: <TargetIcon />,
+
   },
+
   {
+
     number: "03",
-    title: "We source & negotiate",
-    description: "We find the right partners, negotiate the deal, and put the agreement in writing.",
+
+    title: "Find the Right Partners",
+
+    description: "We identify suitable brands or creators, make introductions and negotiate the partnership.",
+
     icon: <UsersIcon />,
+
   },
+
   {
+
     number: "04",
-    title: "We run & report",
-    description: "Content is produced and approved by email. We analyze performance and deliver a clear report.",
+
+    title: "Manage & Deliver",
+
+    description: "We coordinate the campaign, oversee delivery and provide performance insights.",
+
     icon: <TrendingUpIcon />,
+
   },
+
 ];
 
+
+
 export default function HomePage() {
+
   return (
+
     <div className="min-h-screen flex flex-col bg-background text-text-primary">
+
       <a
+
         href="#main-content"
+
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg"
+
       >
+
         Skip to main content
+
       </a>
+
       <SiteHeader />
+
       <main id="main-content" className="flex-1">
+
         {/* Hero */}
+
         <section className="relative overflow-hidden" aria-labelledby="hero-heading">
+
           <div className="absolute inset-0 rounded-[3rem] bg-brand-600/40 blur-[100px] -z-10" aria-hidden="true" />
-          <div className="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+
+          <div className="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-16 lg:py-20 relative z-10">
+
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+
               <div className="space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-lg bg-brand-50/50 px-3 py-1.5 text-xs font-medium text-brand-700 dark:bg-brand-950/20 dark:text-brand-300 border border-brand-100/40 dark:border-brand-900/30">
-                  <SparklesIcon className="h-3.5 w-3.5" />
+
+                <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-50 to-accent-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-sm ring-1 ring-brand-200/60 dark:from-brand-950/40 dark:to-accent-950/20 dark:text-brand-300 dark:ring-brand-800/50">
+
                   <span>Premium Influencer Marketing Agency</span>
+
                 </div>
+
                 <h1 id="hero-heading" className="text-display-lg font-bold text-text-primary tracking-tight leading-snug">
+
                   We Make Brands Go Viral.
+
                 </h1>
+
                 <p className="text-lg text-text-secondary leading-relaxed max-w-lg">
-                  We help brands get seen by the right people, through creators people actually trust.
+
+                  We help brands reach the right audiences through creators people trust.
+
                 </p>
+
                 <div className="mt-6 flex flex-col sm:flex-row gap-4">
-                  <Button asChild size="lg" variant="primary" leftIcon={<ArrowRightIcon />}>
+
+                  <Button asChild size="lg" variant="primary" className="border-2 border-transparent h-auto p-2 lg:p-2.5">
+
                     <Link href="/for-brands">Work With Us - For Brands</Link>
+
                   </Button>
-                  <Button asChild size="lg" variant="outline">
+
+                  <Button asChild size="lg" variant="outline" className="h-auto p-2 lg:p-2.5">
+
                     <Link href="/for-influencers">Join Callbacx - For Influencers</Link>
+
                   </Button>
+
                 </div>
+
                 <div className="mt-4 flex items-center gap-3 text-sm text-text-tertiary">
-                  <span>London Based | Creator-First | Brand Deals Done Right</span>
+
+                  <MapPinIcon className="h-4 w-4 text-brand-500 dark:text-brand-400" />
+
+                  <span>UK Based | Creator-First | Strategic Partnerships</span>
+
                 </div>
+
               </div>
+
+
 
               <div className="relative h-[420px] lg:h-[520px] flex items-center justify-center">
+
                 <div className="relative w-full h-full rounded-3xl overflow-hidden border border-border-subtle shadow-xl ring-1 ring-border-subtle/50">
-                  <div className="w-full h-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
-                    <svg className="w-48 h-48 opacity-25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
+
+                  <div className="w-full h-full bg-gradient-to-br from-brand-100 via-brand-50 to-accent-100 dark:from-brand-950/40 dark:via-neutral-900 dark:to-accent-950/30 flex items-center justify-center">
+
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+
+                    <img
+
+                      src="/images/hero.jpg"
+
+                      alt="Creators collaborating on a brand campaign"
+
+                      className="h-full w-full object-cover"
+
+                    />
+
                   </div>
-                  <div className="absolute bottom-6 left-6 right-6 p-4">
-                    <p className="text-xs text-text-tertiary">Placeholder visual â replace with brand imagery.</p>
-                  </div>
+
                 </div>
+
               </div>
+
             </div>
+
           </div>
+
         </section>
 
+
+
         {/* What we do */}
-        <Section padding="xl" bg="subtle" id="what-we-do">
+
+        <Section padding="lg" bg="subtle" id="what-we-do" className="pt-8 lg:pt-10 pb-6 lg:pb-8">
+
           <SectionTitle
+
             id="what-we-do-heading"
-            title="What we do for you"
-            description="A full-service agency model â we run the campaign lifecycle by email, not by dashboard."
+
+            title="What We Do"
+
+            titleClassName="text-display-lg text-gradient-brand"
+
+            description="We bring brands and creators together, develop meaningful partnerships and manage influencer campaigns from start to finish."
+
             textAlign="center"
+
           />
-          <FeatureGrid items={capabilities} />
+
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 lg:gap-5">
+
+            {capabilities.map((cap) => (
+
+              <div
+
+                key={cap.title}
+
+                className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-brand-200 dark:border-neutral-800 dark:hover:border-brand-800 transition-all duration-300"
+
+              >
+
+                <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+
+                  {cap.icon}
+
+                </div>
+
+                <div className="min-w-0 flex-1">
+
+                  <h3 className="text-base sm:text-lg font-semibold text-text-primary group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+
+                    {cap.title}
+
+                  </h3>
+
+                  <p className="mt-1 text-sm text-text-secondary leading-relaxed">
+
+                    {cap.description}
+
+                  </p>
+
+                  {cap.details && cap.details.length > 0 && (
+
+                    <ul className="mt-3 flex flex-wrap gap-1.5">
+
+                      {cap.details.map((detail) => (
+
+                        <li key={detail} className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-secondary ring-1 ring-border-subtle dark:ring-neutral-800">
+
+                          <CheckIcon className="h-3 w-3 text-sage-600 dark:text-sage-400" />
+
+                          {detail}
+
+                        </li>
+
+                      ))}
+
+                    </ul>
+
+                  )}
+
+                </div>
+
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center self-start rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+
+                </span>
+
+              </div>
+
+            ))}
+
+          </div>
+
         </Section>
 
-        {/* Sustainable + security */}
-        <Section padding="lg" id="trust">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div className="space-y-6">
-              <h2 className="text-h2 font-bold text-text-primary">Paperless by design</h2>
-              <p className="text-text-secondary leading-relaxed">
-                Every campaign runs over email. No portals to log into, no data stored in self-serve accounts,
-                and no unnecessary data collection. A digital-first, paperless workflow means less waste and a
-                smaller footprint for every campaign we manage.
-              </p>
-              <ul className="space-y-4 mt-6">
-                <li className="flex items-start gap-3 text-text-secondary leading-relaxed">
-                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-sage-100 dark:bg-sage-900/50 flex items-center justify-center text-sage-600 dark:text-sage-400 text-xs font-medium">
-                    ??
-                  </span>
-                  <span>Paperless campaigns â briefs, contracts, and approvals by email</span>
-                </li>
-                <li className="flex items-start gap-3 text-text-secondary leading-relaxed">
-                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-sage-100 dark:bg-sage-900/50 flex items-center justify-center text-sage-600 dark:text-sage-400 text-xs font-medium">
-                    ??
-                  </span>
-                  <span>No member dashboards means no stored personal data to maintain or breach</span>
-                </li>
-                <li className="flex items-start gap-3 text-text-secondary leading-relaxed">
-                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-sage-100 dark:bg-sage-900/50 flex items-center justify-center text-sage-600 dark:text-sage-400 text-xs font-medium">
-                    ??
-                  </span>
-                  <span>Digital-first coordination reduces travel and physical collateral</span>
-                </li>
-              </ul>
-              <Button asChild size="md" variant="outline">
-                <Link href="/about">Learn about our approach</Link>
-              </Button>
-            </div>
-            <div className="relative">
-              <div className="rounded-2xl border border-border-subtle bg-surface shadow-2xl overflow-hidden">
-                <div className="w-full h-[340px] bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-text-tertiary text-sm">
-                  <svg className="w-32 h-32 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+
+
+        {/* Industries we work with */}
+
+        <Section padding="lg" className="relative overflow-hidden pt-12 lg:pt-20 pb-8 lg:pb-10" id="industries">
+
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-950/30" aria-hidden="true" />
+
+          <SectionTitle
+
+            id="industries-heading"
+
+            title="Industries We Work With"
+
+            titleClassName="text-display-lg text-gradient-brand"
+
+            description="We work across a range of industries, connecting brands with creators who understand their audiences."
+
+            textAlign="center"
+
+          />
+
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
+
+            {industries.map((industry) => (
+
+              <div
+
+                key={industry.name}
+
+                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-brand-200 dark:border-neutral-800 dark:hover:border-brand-800 transition-all duration-300"
+
+              >
+
+                <div className="relative flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-100 via-brand-50 to-accent-100 text-brand-400 ring-1 ring-inset ring-white/40 transition-transform duration-300 group-hover:scale-105 dark:from-brand-950/50 dark:via-neutral-900 dark:to-accent-950/40 dark:text-brand-500">
+
+                  <ImageIcon className="h-7 w-7" />
+
                 </div>
-                <div className="absolute bottom-6 left-6 right-6 p-4">
-                  <p className="text-xs text-text-tertiary">Placeholder visual â replace with brand imagery.</p>
+
+                <div className="min-w-0 flex-1">
+
+                  <h3 className="text-base sm:text-lg font-semibold text-text-primary group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+
+                    {industry.name}
+
+                  </h3>
+
+                  <p className="mt-0.5 text-sm text-text-tertiary">
+
+                    Brand &amp; creator partnerships
+
+                  </p>
+
                 </div>
+
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+
+                </span>
+
               </div>
-              <div className="absolute -right-6 -top-6 flex gap-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border border-border-default bg-neutral-0 dark:bg-neutral-900 flex items-center justify-center shadow-lg ring-1 ring-white/20 text-[10px] font-medium text-text-secondary">
-                    S{i}
-                  </div>
-                ))}
-              </div>
-            </div>
+
+            ))}
+
           </div>
+
+          <p className="mt-8 text-center text-sm text-text-tertiary">
+
+            These are suggested niches, not claims about existing clients or completed campaigns.
+
+          </p>
+
         </Section>
+
+
 
         {/* Who we work with */}
-        <Section padding="lg" id="who-we-work-with">
+
+        <Section padding="lg" id="who-we-work-with" className="pt-10 lg:pt-14 pb-8 lg:pb-10">
+
           <SectionTitle
+
             id="who-we-work-with-heading"
-            title="Who we work with"
-            description="Two sides of every campaign, one agency managing both."
+
+            title="Who We Work With"
+
+            description="We work with both brands and creators to build successful influencer partnerships."
+
             textAlign="center"
+
           />
-          <div className=" grid gap-12 lg:grid-cols-2 items-center">
-            <div className="space-y-6">
-              <h3 className="text-h3 font-semibold text-text-primary">For brands</h3>
-              <p className="text-text-secondary leading-relaxed mb-6">
-                Tell us your goals, audience, and budget. We identify the right influencers, negotiate the deals,
-                brief the creators, and manage the campaign from first email to final report.
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+
+            <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-200 transition-all duration-300 dark:border-neutral-800 dark:hover:border-brand-800">
+
+              <div className="flex items-center gap-3">
+
+                <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+
+                  <TargetIcon className="h-6 w-6" />
+
+                </span>
+
+                <h3 className="text-xl font-semibold text-text-primary transition-colors group-hover:text-brand-600 dark:group-hover:text-brand-400">For brands</h3>
+
+              </div>
+
+              <p className="mt-4 text-text-secondary leading-relaxed">
+
+                Looking to reach new audiences and strengthen your brand presence? We find suitable creators, negotiate partnerships and manage your campaigns from planning to delivery.
+
               </p>
-              <Button asChild size="md" variant="outline">
-                <Link href="/for-brands">See how we work with brands <span className="ml-2 text-sm">?</span></Link>
-              </Button>
+
+              <div className="mt-6">
+
+                <Button asChild size="lg" variant="outline" className="px-8 lg:px-10 lg:h-14">
+
+                  <Link href="/for-brands">See how we work with brands <ArrowRightIcon className="ml-1 h-4 w-4" /></Link>
+
+                </Button>
+
+              </div>
+
             </div>
-            <div className="space-y-6">
-              <h3 className="text-h3 font-semibold text-text-primary">For influencers</h3>
-              <p className="text-text-secondary leading-relaxed mb-6">
-                Tell us about your content and audience. We match you with brands that fit, negotiate fair rates,
-                and handle the campaign logistics â you focus on great content.
+
+            <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-200 transition-all duration-300 dark:border-neutral-800 dark:hover:border-brand-800">
+
+              <div className="flex items-center gap-3">
+
+                <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+
+                  <UsersIcon className="h-6 w-6" />
+
+                </span>
+
+                <h3 className="text-xl font-semibold text-text-primary transition-colors group-hover:text-brand-600 dark:group-hover:text-brand-400">For influencers</h3>
+
+              </div>
+
+              <p className="mt-4 text-text-secondary leading-relaxed">
+
+                Looking to collaborate with brands that align with your content and audience? We help you discover opportunities, negotiate partnerships and manage campaign arrangements.
+
               </p>
-              <Button asChild size="md" variant="outline">
-                <Link href="/for-influencers">See how we work with influencers <span className="ml-2 text-sm">?</span></Link>
-              </Button>
+
+              <div className="mt-6">
+
+                <Button asChild size="lg" variant="outline" className="px-8 lg:px-10 lg:h-14">
+
+                  <Link href="/for-influencers">See how we work with influencers <ArrowRightIcon className="ml-1 h-4 w-4" /></Link>
+
+                </Button>
+
+              </div>
+
             </div>
+
           </div>
+
         </Section>
+
+
 
         {/* Process */}
+
         <Section padding="xl" bg="subtle" id="process">
+
           <SectionTitle
+
             id="process-heading"
-            title="How campaigns work"
-            description="A simple, transparent, email-based process â from brief to report."
+
+            title="How Campaigns Work"
+
+            description="A straightforward process designed to make influencer partnerships easier."
+
             textAlign="center"
+
           />
-          <ProcessSteps steps={howItWorks} />
+
+          <ProcessSteps steps={howItWorks} orientation="vertical" />
+
         </Section>
 
-        {/* Data + reporting */}
-        <Section padding="lg" id="data">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div className="space-y-6">
-              <h2 className="text-h2 font-bold text-text-primary">Data-driven reporting</h2>
-              <p className="text-text-secondary leading-relaxed">
-                We don't leave you to interpret raw metrics. As your agency, we act as your data analyst â
-                tracking reach, engagement, clicks, and conversions, then delivering a clear performance report
-                with insights and recommendations for your next campaign.
-              </p>
-              <ul className="space-y-4 mt-6">
-                <li className="flex items-start gap-3 text-text-secondary leading-relaxed">
-                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-brand-50 dark:bg-brand-950/10 flex items-center justify-center text-brand-600 dark:text-brand-400 text-xs font-medium">
-                    ??
-                  </span>
-                  <span>Campaign performance tracking &amp; analysis</span>
-                </li>
-                <li className="flex items-start gap-3 text-text-secondary leading-relaxed">
-                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-brand-50 dark:bg-brand-950/10 flex items-center justify-center text-brand-600 dark:text-brand-400 text-xs font-medium">
-                    ??
-                  </span>
-                  <span>Reach, engagement, click &amp; conversion reporting</span>
-                </li>
-                <li className="flex items-start gap-3 text-text-secondary leading-relaxed">
-                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-brand-50 dark:bg-brand-950/10 flex items-center justify-center text-brand-600 dark:text-brand-400 text-xs font-medium">
-                    ??
-                  </span>
-                  <span>Insights &amp; recommendations delivered by email</span>
-                </li>
-              </ul>
-            </div>
-            <div className="relative">
-              <div className="rounded-2xl border border-border-subtle bg-surface shadow-2xl overflow-hidden">
-                <div className="w-full h-[340px] bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-text-tertiary text-sm">
-                  <svg className="w-32 h-32 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                  </svg>
-                </div>
-                <div className="absolute bottom-6 left-6 right-6 p-4">
-                  <p className="text-xs text-text-tertiary">Placeholder visual â replace with brand imagery.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Section>
+
 
         {/* CTA */}
+
         <CTABand
-          title="Ready to start your campaign?"
-          description="Brands and influencers don't need accounts â just send us an email or use the contact form, and we will take it from there."
-          primary={{
-            label: "Contact Us",
-            href: "/contact",
-            icon: <MailIcon />,
-          }}
-          secondary={{
-            label: "Explore Services",
-            href: "/services",
-          }}
+
           inverted
+
+          eyebrow="Let's work together"
+
+          title="Ready to Grow Your Brand or Explore New Partnerships?"
+
+          description="Whether you're a brand looking to reach new audiences or a creator seeking meaningful collaborations, Callbacx is ready to help. Let's build something together."
+
+          primary={{
+
+            label: "Contact Us",
+
+            href: "/contact",
+
+            icon: <MailIcon />,
+
+          }}
+
+          secondary={{
+
+            label: "Explore Services",
+
+            href: "/services",
+
+          }}
+
         />
+
       </main>
+
       <SiteFooter />
+
     </div>
+
   );
+
 }
+

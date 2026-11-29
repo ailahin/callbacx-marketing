@@ -28,34 +28,39 @@ interface ConfigItem {
   type: "text" | "toggle" | "select";
 }
 
+const csrfIcon = <Shield className="h-5 w-5" />;
+const secureHeadersIcon = <Lock className="h-5 w-5" />;
+const dataMinimizationIcon = <Mail className="h-5 w-5" />;
+const noLocalStorageIcon = <Eye className="h-5 w-5" />;
+
 const SECURITY_SETTINGS: SecuritySetting[] = [
   {
     id: "csrf",
     name: "CSRF Protection",
     description: "Cross-Site Request Forgery tokens on all state-changing admin actions",
     status: "enabled",
-    icon: () => <Shield className="h-5 w-5" />,
+    icon: csrfIcon,
   },
   {
     id: "secure-headers",
     name: "Secure Response Headers",
     description: "CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy enforced",
     status: "enabled",
-    icon: () => <Lock className="h-5 w-5" />,
+    icon: secureHeadersIcon,
   },
   {
     id: "data-minimization",
     name: "Data Minimization",
     description: "Only essential campaign data collected — no personal data beyond name/email",
     status: "enabled",
-    icon: () => <Mail className="h-5 w-5" />,
+    icon: dataMinimizationIcon,
   },
   {
     id: "no-local-storage",
     name: "No Local Storage",
     description: "Admin session data not persisted in browser localStorage",
     status: "enabled",
-    icon: () => <Eye className="h-5 w-5" />,
+    icon: noLocalStorageIcon,
   },
 ];
 

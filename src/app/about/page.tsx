@@ -6,7 +6,7 @@ import { Section } from "@/components/sections/Section";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
-import { SparklesIcon, MailIcon, GlobeIcon, TargetIcon } from "@/components/ui/icons";
+import { SparklesIcon, MailIcon, GlobeIcon, TargetIcon, UsersIcon, ShieldIcon, TrendingUpIcon, ArrowRightIcon } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   title: "About Us | CALLBACX MARKETING",
@@ -17,6 +17,27 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+const pillars = [
+  {
+    icon: <UsersIcon />,
+    title: "We connect",
+    description: "We connect brands with the right influencers based on their audience, niche, values and campaign goals.",
+    details: ["Audience & niche fit", "Values alignment", "Creator vetting", "Campaign goal matching"],
+  },
+  {
+    icon: <ShieldIcon />,
+    title: "We manage",
+    description: "We manage negotiations, partnerships and campaigns end-to-end — from first introduction to final delivery.",
+    details: ["Partnership development", "Deal negotiation", "Campaign coordination", "Communication management"],
+  },
+  {
+    icon: <TrendingUpIcon />,
+    title: "We measure",
+    description: "We measure campaign performance and results, delivering clear reports with insights for your next campaign.",
+    details: ["Reach & engagement tracking", "Click & conversion reporting", "Performance insights", "Next-campaign recommendations"],
+  },
+];
 
 export default function AboutPage() {
   return (
@@ -88,6 +109,46 @@ export default function AboutPage() {
               title="Outcomes first"
               description="Campaigns are built around goals, audience fit, and measurable results, not follower counts alone."
             />
+          </div>
+        </Section>
+
+        <Section padding="xl" id="pillars">
+          <SectionTitle
+            id="pillars-heading"
+            title="How we work for you"
+            description="Three things we do for every brand and creator — everything else supports them."
+            textAlign="center"
+          />
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
+            {pillars.map((cap) => (
+              <div
+                key={cap.title}
+                className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-brand-200 dark:border-neutral-800 dark:hover:border-brand-800 transition-all duration-300"
+              >
+                <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+                  {cap.icon}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base sm:text-lg font-semibold text-text-primary group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-text-secondary leading-relaxed">{cap.description}</p>
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {cap.details.map((detail) => (
+                      <li
+                        key={detail}
+                        className="inline-flex items-center rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-secondary ring-1 ring-border-subtle dark:ring-neutral-800"
+                      >
+                        {detail}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center self-start rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 dark:bg-brand-950/40 dark:text-brand-400 dark:ring-brand-900/50">
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
+              </div>
+            ))}
           </div>
         </Section>
 

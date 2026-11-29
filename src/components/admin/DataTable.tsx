@@ -4,7 +4,7 @@ import * as React from "react";
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface DataTableProps<T extends Record<string, unknown>> {
+interface DataTableProps {
   columns: Array<{
     key: string;
     label: string;
@@ -12,9 +12,9 @@ interface DataTableProps<T extends Record<string, unknown>> {
     format?: (value: unknown) => string | React.ReactNode;
     width?: string;
   }>;
-  data: T[];
+  data: Record<string, unknown>[];
   loading?: boolean;
-  onRowClick?: (row: T) => void;
+  onRowClick?: (row: Record<string, unknown>) => void;
   emptyMessage?: string;
 }
 
@@ -23,13 +23,13 @@ interface SortState {
   direction: "asc" | "desc";
 }
 
-export function DataTable<T extends Record<string, unknown>>({
+export function DataTable({
   columns,
   data,
   loading = false,
   onRowClick,
   emptyMessage = "No data available",
-}: DataTableProps<T>) {
+}: DataTableProps) {
   const [sort, setSort] = React.useState<SortState | null>(null);
   const [page, setPage] = React.useState(1);
   const pageSize = 25;
@@ -37,10 +37,12 @@ export function DataTable<T extends Record<string, unknown>>({
   const sortedData = React.useMemo(() => {
     if (!sort) return data;
     return [...data].sort((a, b) => {
-      const aVal = a[sort.key];
-      const bVal = b[sort.key];
-      if (aVal < bVal) return sort.direction === "asc" ? -1 : 1;
-      if (aVal > bVal) return sort.direction === "asc" ? 1 : -1;
+      const aVal = a[sort.key] as unknown;
+      const bVal = b[sort.key] as unknown;
+      const aStr = String(aVal ?? "");
+      const bStr = String(bVal ?? "");
+      if (aStr < bStr) return sort.direction === "asc" ? -1 : 1;
+      if (aStr > bStr) return sort.direction === "asc" ? 1 : -1;
       return 0;
     });
   }, [data, sort]);

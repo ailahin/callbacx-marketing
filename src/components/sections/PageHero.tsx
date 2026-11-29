@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
 
 /**
  * PageHero - reusable page-level hero for subpages.
@@ -15,6 +16,8 @@ export interface PageHeroProps {
   imageAlt?: string;
   cta?: { label: string; href: string };
   imagePosition?: "right" | "left" | "none";
+  /** Remove the bottom padding of the hero (e.g., when the next section has its own top spacing). */
+  removeBottomPadding?: boolean;
 }
 
 export function PageHero({
@@ -24,13 +27,14 @@ export function PageHero({
   imageAlt,
   cta,
   imagePosition = "right",
+  removeBottomPadding = false,
 }: PageHeroProps) {
   const isReverse = imagePosition === "left";
 
   return (
     <section className="relative overflow-hidden" aria-labelledby="page-hero-heading">
       <div className="absolute inset-0 rounded-[3rem] bg-brand-600/60 blur-[90px] -z-10" aria-hidden="true" />
-      <div className="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+      <div className={cn("mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 relative z-10", removeBottomPadding ? "pt-16 lg:pt-24" : "py-16 lg:py-24")}>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 items-center">
           {!isReverse && <PageHeroContent title={title} description={description} cta={cta} />}
           {imageSrc && imagePosition !== "none" && (

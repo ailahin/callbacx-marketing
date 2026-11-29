@@ -39,6 +39,12 @@ const NAV_ITEMS = [
     description: "Manage all customer campaigns",
   },
   {
+    href: "/admin/influencers",
+    label: "Influencers",
+    icon: Users,
+    description: "Influencer enquiries",
+  },
+  {
     href: "/admin/reports",
     label: "Reports",
     icon: BarChart3,

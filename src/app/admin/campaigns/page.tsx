@@ -3,6 +3,7 @@
 import * as React from "react";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { cn } from "@/lib/utils";
 import {
   StatsCard,
   DataTable,
@@ -131,25 +132,25 @@ export default function AdminCampaignsPage() {
         <StatsCard
           title="Total Campaigns"
           value={MOCK_CAMPAIGNS.length}
-          icon={() => <DocumentIcon className="h-5 w-5" />}
+          icon={<DocumentIcon className="h-5 w-5" />}
           color="brand"
         />
         <StatsCard
           title="Active"
           value={activeCount}
-          icon={() => <PlayIcon className="h-5 w-5" />}
+          icon={<PlayIcon className="h-5 w-5" />}
           color="sage"
         />
         <StatsCard
           title="Total Budget"
           value={`$${totalBudget.toLocaleString()}`}
-          icon={() => <ShieldIcon className="h-5 w-5" />}
+          icon={<ShieldIcon className="h-5 w-5" />}
           color="accent"
         />
         <StatsCard
           title="Filtered Results"
           value={filteredData.length}
-          icon={() => <UsersIcon className="h-5 w-5" />}
+          icon={<UsersIcon className="h-5 w-5" />}
           color="neutral"
         />
       </div>
@@ -198,7 +199,7 @@ export default function AdminCampaignsPage() {
               { key: "startDate", label: "Start Date", sortable: true, format: (v) => new Date(String(v)).toLocaleDateString() },
               { key: "createdAt", label: "Created", sortable: true, format: (v) => new Date(String(v)).toLocaleDateString() },
             ]}
-            data={filteredData}
+            data={filteredData as unknown as Record<string, unknown>[]}
             onRowClick={(row) => {
               window.location.href = `/admin/campaigns/${row.id}`;
             }}
