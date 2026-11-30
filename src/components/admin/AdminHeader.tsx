@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { createBrowserClient } from "@supabase/ssr";
 import {
   Bell,
   User,
@@ -14,15 +15,20 @@ import {
   Shield,
   Download,
   LogOut,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { signOut } from "@/app/staff-portal/login/action";
+import { signOut } from "@/app/staff-portal/(auth)/login/action";
+import { useTheme } from "@/context/ThemeProvider";
+import { useRouter } from "next/navigation";
 
 interface AdminHeaderProps {
   isCollapsed: boolean;
   onToggleSidebar: () => void;
   userName?: string;
   userRole?: string;
+  onSearch?: (query: string) => void;
 }
 
 export function AdminHeader({
@@ -30,16 +36,48 @@ export function AdminHeader({
   onToggleSidebar,
   userName = "Admin User",
   userRole = "Administrator",
+  onSearch,
 }: AdminHeaderProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const { toggleTheme, resolvedTheme } = useTheme();
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sessionReady, setSessionReady] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "light" ? "dark" : "light"));
-    const root = window.document.documentElement;
-    root.classList.toggle("dark");
+  useEffect(() => {
+    const supabase = createBrowserClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsAuthenticated(!!session);
+      setSessionReady(true);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    onSearch?.(e.target.value);
+  };
+
+  const toggleSearch = () => {
+    setShowSearch((prev) => !prev);
+    if (!showSearch) setSearchQuery("");
   };
 
   const activeItem = [
@@ -48,6 +86,10 @@ export function AdminHeader({
     { href: "/staff-portal/reports", label: "Reports" },
     { href: "/staff-portal/settings", label: "Settings" },
   ].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+
+  if (!sessionReady) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b border-border-subtle bg-background/80 backdrop-blur-md dark:bg-surface/80 dark:border-neutral-800">
@@ -68,25 +110,57 @@ export function AdminHeader({
             </span>
           </div>
           <div className="h-4 w-px bg-border-subtle" />
-          <div className="relative">
-            <Search className="h-4 w-4 absolute left-3 top-3.5 text-text-tertiary" />
-            <input
-              type="search"
-              placeholder="Search campaigns…"
-              className="pl-9 pr-3 h-8 rounded-full border border-border-subtle bg-surface dark:bg-neutral-800 text-xs font-medium text-text-primary focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-transparent transition-colors placeholder:text-text-tertiary"
-              maxLength="100"
-            />
-          </div>
+
+          {isAuthenticated && (
+            <div className="relative">
+              <button
+                onClick={toggleSearch}
+                className="p-2 rounded-md text-text-tertiary hover:text-text-primary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                aria-label={showSearch ? "Hide search" : "Search campaigns"}
+              >
+                {showSearch ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+              </button>
+              {showSearch && (
+                <div className="absolute left-0 top-full mt-1 w-64 rounded-lg border border-border-subtle bg-background dark:bg-surface shadow-xl dark:border-neutral-800 z-50">
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={handleSearchChange}
+                    placeholder="Search campaigns…"
+                    className="w-full pl-3 pr-9 h-9 rounded-lg border-none bg-transparent text-xs font-medium text-text-primary focus:outline-none placeholder:text-text-tertiary"
+                    maxLength={100}
+                    autoFocus
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => {
+                        setSearchQuery("");
+                        onSearch?.("");
+                      }}
+                      className="absolute right-2 top-2.5 text-text-tertiary hover:text-text-primary"
+                      aria-label="Clear search"
+                    >
+                      <EyeOff className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={toggleTheme}
             className="p-2 rounded-md text-text-tertiary hover:text-text-primary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-            title={theme === "light" ? "Dark mode (saves energy on OLED screens)" : "Light mode"}
+            aria-label={resolvedTheme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            title={resolvedTheme === "light" ? "Dark mode" : "Light mode"}
           >
-            {theme === "light" ? (
+            {resolvedTheme === "light" ? (
               <Moon className="h-5 w-5" />
             ) : (
               <Sun className="h-5 w-5" />
@@ -127,13 +201,33 @@ export function AdminHeader({
 
             {userMenuOpen && (
               <div className="absolute right-0 mt-2 w-48 rounded-xl border border-border-subtle bg-background dark:bg-surface shadow-xl dark:border-neutral-800 py-2 z-50">
-                <button className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                <button
+                  className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    router.push("/staff-portal/settings");
+                  }}
+                >
                   <User className="h-4 w-4" /> Profile
                 </button>
-                <button className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                <button
+                  className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    router.push("/staff-portal/settings");
+                  }}
+                >
                   <Shield className="h-4 w-4" /> Security
                 </button>
-                <button className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                <button
+                  className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    import("@/components/admin/export").then(({ exportToJson }) => {
+                      exportToJson([{ label: "Export", value: "data" }], "callbacx-export");
+                    });
+                  }}
+                >
                   <Download className="h-4 w-4" /> Export Data
                 </button>
                 <hr className="my-1 border-border-subtle" />

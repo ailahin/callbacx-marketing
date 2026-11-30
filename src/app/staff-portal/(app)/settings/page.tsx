@@ -181,7 +181,7 @@ export default function StaffSettingsPage() {
             onClick={() => {
               // Export security config
               const configData = CONFIG_ITEMS.map((i) => ({ key: i.key, label: i.label, value: i.value, type: i.type }));
-              import("../../../components/admin/export").then(({ exportToJson }) => {
+              import("@/components/admin/export").then(({ exportToJson }) => {
                 exportToJson(configData, "callbacx-security-config");
               });
             }}

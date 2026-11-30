@@ -12,12 +12,13 @@ import {
   Shield,
   Download,
   Mail,
+  ListChecks,
   ChevronLeft,
   ChevronRight,
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { signOut } from "@/app/staff-portal/login/action";
+import { signOut } from "@/app/staff-portal/(auth)/login/action";
 
 interface AdminSidebarProps {
   isCollapsed: boolean;
@@ -40,16 +41,22 @@ const NAV_ITEMS = [
     description: "Manage all customer campaigns",
   },
   {
+    href: "/staff-portal/enquiries",
+    label: "Enquiries",
+    icon: Mail,
+    description: "Influencer & brand enquiries",
+  },
+  {
     href: "/staff-portal/users",
     label: "Users",
     icon: Shield,
     description: "Manage staff accounts & roles",
   },
   {
-    href: "/staff-portal/influencers",
-    label: "Influencers",
-    icon: Users,
-    description: "Influencer enquiries",
+    href: "/staff-portal/audit-logs",
+    label: "Audit Logs",
+    icon: ListChecks,
+    description: "Security & activity logs",
   },
   {
     href: "/staff-portal/reports",

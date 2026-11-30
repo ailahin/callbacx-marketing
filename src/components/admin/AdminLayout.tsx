@@ -3,18 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart3, FileText, Users, Settings, Shield, LogOut } from "lucide-react";
+import { LayoutDashboard, BarChart3, FileText, Users, Settings, Shield, LogOut, Mail, ListChecks } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AdminHeader } from "./AdminHeader";
 import { cn } from "@/lib/utils";
-import { signOut } from "@/app/staff-portal/login/action";
+import { signOut } from "@/app/staff-portal/(auth)/login/action";
 
 const NAV_ITEMS = [
   { href: "/staff-portal", label: "Dashboard", icon: LayoutDashboard },
   { href: "/staff-portal/campaigns", label: "Campaigns", icon: FileText },
+  { href: "/staff-portal/enquiries", label: "Enquiries", icon: Mail },
   { href: "/staff-portal/users", label: "Users", icon: Shield },
-  { href: "/staff-portal/influencers", label: "Influencers", icon: Users },
+  { href: "/staff-portal/audit-logs", label: "Audit Logs", icon: ListChecks },
   { href: "/staff-portal/reports", label: "Reports", icon: BarChart3 },
   { href: "/staff-portal/settings", label: "Settings", icon: Settings },
 ];

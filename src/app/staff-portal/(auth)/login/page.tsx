@@ -3,11 +3,13 @@
 import * as React from "react";
 import { signIn } from "./action";
 import { Button } from "@/components/ui/Button";
-import { Shield } from "lucide-react";
+import { Input } from "@/components/ui/Input";
+import { Shield, Eye, EyeOff } from "lucide-react";
 
 export default function StaffLoginPage() {
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,13 +70,14 @@ export default function StaffLoginPage() {
               <label className="text-sm font-medium text-text-primary">
                 Password
               </label>
-              <input
-                type="password"
+              <Input
+                type={showPassword ? "text" : "password"}
                 name="password"
                 required
                 autoComplete="current-password"
-                className="flex w-full rounded-lg border border-border-subtle bg-input px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="••••••••"
+                rightIcon={showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                onRightIconClick={() => setShowPassword((prev) => !prev)}
               />
             </div>
 

@@ -49,6 +49,10 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    * Callback when the clear button is clicked
    */
   onClear?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /**
+   * Callback when the right icon is clicked (e.g., for show/hide password toggle)
+   */
+  onRightIconClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -72,6 +76,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       onChange,
       onBlur,
       onClear,
+      onRightIconClick,
       "aria-describedby": ariaDescribedBy,
       ...props
     },
@@ -229,12 +234,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               </button>
             )}
             {rightIcon && !showClear && !loading && (
-              <div
-                className="absolute right-3 flex items-center pointer-events-none text-neutral-400 dark:text-neutral-500"
-                aria-hidden="true"
+              <button
+                type="button"
+                onClick={onRightIconClick}
+                className="absolute right-3 flex items-center text-neutral-400 hover:text-text-primary dark:hover:text-neutral-300 transition-colors p-0.5 rounded"
+                aria-label={onRightIconClick ? "Toggle password visibility" : undefined}
               >
                 {rightIcon}
-              </div>
+              </button>
             )}
           </div>
         </div>
