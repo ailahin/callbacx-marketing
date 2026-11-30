@@ -20,12 +20,17 @@ function isSupabaseConfigured(): boolean {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only /admin/* and the enquiries API are protected here.
-  const isAdminRoute = pathname.startsWith("/admin");
+  // Only /staff-portal/* and the enquiries API are protected here.
+  const isAdminRoute = pathname.startsWith("/staff-portal");
   const isProtectedApi = PUBLIC_API_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
   if (!isAdminRoute && !isProtectedApi) {
+    return NextResponse.next();
+  }
+
+  // /staff-portal/login is public — anyone can reach the sign-in form.
+  if (pathname === "/staff-portal/login" || pathname === "/staff-portal/login/") {
     return NextResponse.next();
   }
 
@@ -98,7 +103,7 @@ export async function proxy(request: NextRequest) {
   const isStaff =
     roleSlugs.includes("platform_admin") ||
     roleSlugs.includes("moderator") ||
-    roleSlugs.includes("staff");
+    roleSlugs.includes("support");
 
   if (!isStaff) {
     if (isProtectedApi) {
@@ -113,7 +118,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/admin/:path*",
+    "/staff-portal/:path*",
     "/api/influencer-enquiries/:path*",
   ],
 };

@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { signOut } from "@/app/staff-portal/login/action";
 
 interface AdminHeaderProps {
   isCollapsed: boolean;
@@ -42,10 +43,10 @@ export function AdminHeader({
   };
 
   const activeItem = [
-    { href: "/admin", label: "Dashboard" },
-    { href: "/admin/campaigns", label: "Campaigns" },
-    { href: "/admin/reports", label: "Reports" },
-    { href: "/admin/settings", label: "Settings" },
+    { href: "/staff-portal", label: "Dashboard" },
+    { href: "/staff-portal/campaigns", label: "Campaigns" },
+    { href: "/staff-portal/reports", label: "Reports" },
+    { href: "/staff-portal/settings", label: "Settings" },
   ].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
 
   return (
@@ -136,7 +137,9 @@ export function AdminHeader({
                   <Download className="h-4 w-4" /> Export Data
                 </button>
                 <hr className="my-1 border-border-subtle" />
-                <button className="flex w-full items-center gap-3 px-4 py-2 text-sm text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/10 transition-colors">
+                <button className="flex w-full items-center gap-3 px-4 py-2 text-sm text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/10 transition-colors" onClick={async () => {
+                  await signOut();
+                }}>
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
               </div>

@@ -33,6 +33,7 @@ export const footerColumns: FooterColumn[] = [
     title: "Company",
     links: [
       { label: "About Us", href: "/about" },
+      { label: "Staff sign-in", href: "/login" },
     ],
   },
   {

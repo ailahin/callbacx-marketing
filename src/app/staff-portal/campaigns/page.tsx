@@ -98,7 +98,7 @@ const STATUS_COLORS: Record<string, string> = {
   draft: "bg-accent-100 text-accent-700 dark:bg-accent-900/20 dark:text-accent-300",
 };
 
-export default function AdminCampaignsPage() {
+export default function StaffCampaignsPage() {
   const router = useRouter();
   const activeCount = MOCK_CAMPAIGNS.filter((c) => c.status === "active").length;
   const totalBudget = MOCK_CAMPAIGNS.reduce((sum, c) => sum + c.budget, 0);
@@ -203,7 +203,7 @@ export default function AdminCampaignsPage() {
             ]}
             data={filteredData as unknown as Record<string, unknown>[]}
             onRowClick={(row) => {
-              router.push(`/admin/campaigns/${row.id}`);
+              router.push(`/staff-portal/campaigns/${row.id}`);
             }}
           />
         </div>

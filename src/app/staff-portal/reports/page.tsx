@@ -110,7 +110,7 @@ const STATUS_COLORS: Record<string, string> = {
   draft: "bg-accent-100 text-accent-700 dark:bg-accent-900/20 dark:text-accent-300",
 };
 
-export default function AdminReportsPage() {
+export default function StaffReportsPage() {
   const totalBudget = MOCK_REPORTS.reduce((sum, r) => sum + r.budget, 0);
   const totalSpend = MOCK_REPORTS.reduce((sum, r) => sum + r.spend, 0);
   const totalReach = MOCK_REPORTS.reduce((sum, r) => sum + r.reach, 0);
@@ -335,7 +335,7 @@ export default function AdminReportsPage() {
           </li>
           <li className="flex items-start gap-2">
             <span className="flex-shrink-0 mt-0.5 text-brand-600 dark:text-brand-400">•</span>
-            CSRF tokens protect all state-changing admin actions
+            CSRF tokens protect all state-changing staff actions
           </li>
           <li className="flex items-start gap-2">
             <span className="flex-shrink-0 mt-0.5 text-brand-600 dark:text-brand-400">•</span>

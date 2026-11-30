@@ -17,6 +17,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { signOut } from "@/app/staff-portal/login/action";
 
 interface AdminSidebarProps {
   isCollapsed: boolean;
@@ -27,31 +28,37 @@ interface AdminSidebarProps {
 
 const NAV_ITEMS = [
   {
-    href: "/admin",
+    href: "/staff-portal",
     label: "Dashboard",
     icon: LayoutDashboard,
     description: "Overview & key metrics",
   },
   {
-    href: "/admin/campaigns",
+    href: "/staff-portal/campaigns",
     label: "Campaigns",
     icon: FileText,
     description: "Manage all customer campaigns",
   },
   {
-    href: "/admin/influencers",
+    href: "/staff-portal/users",
+    label: "Users",
+    icon: Shield,
+    description: "Manage staff accounts & roles",
+  },
+  {
+    href: "/staff-portal/influencers",
     label: "Influencers",
     icon: Users,
     description: "Influencer enquiries",
   },
   {
-    href: "/admin/reports",
+    href: "/staff-portal/reports",
     label: "Reports",
     icon: BarChart3,
     description: "Data analyst reports & exports",
   },
   {
-    href: "/admin/settings",
+    href: "/staff-portal/settings",
     label: "Settings",
     icon: Settings,
     description: "Security & configuration",
@@ -132,7 +139,7 @@ export function AdminSidebar({
           </div>
         )}
         <Link
-          href="/admin/settings"
+          href="/staff-portal/settings"
           className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
         >
           <Settings className="h-5 w-5 shrink-0" />
@@ -140,9 +147,8 @@ export function AdminSidebar({
         </Link>
         <button
           className="flex w-full items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/10 transition-colors"
-          onClick={() => {
-            // Sign out — in a real app this would clear session cookies
-            router.push("/contact");
+          onClick={async () => {
+            await signOut();
           }}
         >
           <LogOut className="h-5 w-5 shrink-0" />

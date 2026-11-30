@@ -3,7 +3,6 @@
 import * as React from "react";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   StatsCard,
@@ -98,8 +97,7 @@ const STATUS_COLORS: Record<string, string> = {
   draft: "bg-accent-100 text-accent-700 dark:bg-accent-900/20 dark:text-accent-300",
 };
 
-export default function AdminDashboardPage() {
-  const router = useRouter();
+export default function StaffPortalDashboardPage() {
   const activeCount = MOCK_CAMPAIGNS.filter((c) => c.status === "active").length;
   const totalBudget = MOCK_CAMPAIGNS.reduce((sum, c) => sum + c.budget, 0);
   const completedCount = MOCK_CAMPAIGNS.filter((c) => c.status === "completed").length;
@@ -130,12 +128,12 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <PageHero
-        title="Admin Dashboard"
+        title="Staff Portal"
         description="Manage campaigns, view data analyst reports, and export campaign data securely."
         imagePosition="none"
         cta={{
           label: "New Campaign",
-          href: "/admin/campaigns",
+          href: "/staff-portal/campaigns",
         }}
       />
 
@@ -215,7 +213,7 @@ export default function AdminDashboardPage() {
               data={MOCK_CAMPAIGNS as unknown as Record<string, unknown>[]}
               onRowClick={(row) => {
                 // Navigate to campaign detail
-                router.push(`/admin/campaigns/${row.id}`);
+                window.location.href = `/staff-portal/campaigns/${row.id}`;
               }}
             />
           </div>

@@ -37,7 +37,7 @@ const SECURITY_SETTINGS: SecuritySetting[] = [
   {
     id: "csrf",
     name: "CSRF Protection",
-    description: "Cross-Site Request Forgery tokens on all state-changing admin actions",
+    description: "Cross-Site Request Forgery tokens on all state-changing staff actions",
     status: "enabled",
     icon: csrfIcon,
   },
@@ -58,7 +58,7 @@ const SECURITY_SETTINGS: SecuritySetting[] = [
   {
     id: "no-local-storage",
     name: "No Local Storage",
-    description: "Admin session data not persisted in browser localStorage",
+    description: "Staff session data not persisted in browser localStorage",
     status: "enabled",
     icon: noLocalStorageIcon,
   },
@@ -71,7 +71,7 @@ const CONFIG_ITEMS: ConfigItem[] = [
   { key: "require_2fa", label: "Require 2FA for Exports", value: "Disabled", type: "toggle" },
 ];
 
-export default function AdminSettingsPage() {
+export default function StaffSettingsPage() {
   const [saved, setSaved] = React.useState(false);
 
   const handleSave = () => {
@@ -82,8 +82,8 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-8">
       <PageHero
-        title="Admin Settings"
-        description="Security configuration, session management, and system preferences for the admin dashboard."
+        title="Staff Settings"
+        description="Security configuration, session management, and system preferences for the staff portal."
         imagePosition="none"
       />
 

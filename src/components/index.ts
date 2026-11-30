@@ -30,14 +30,8 @@ export { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescri
 export type { SheetProps, SheetContentProps, SheetHeaderProps, SheetTitleProps, SheetDescriptionProps, SheetFooterProps, SheetCloseProps } from "@/components/ui/Sheet";
 
 // Layout Components
-export { Header } from "@/components/layout/Header";
-export type { HeaderProps, NavItem, NavSection } from "@/components/layout/Header";
 
-export { Footer, MinimalFooter } from "@/components/layout/Footer";
-export type { FooterProps, FooterLink, FooterColumn, MinimalFooterProps } from "@/components/layout/Footer";
 
-export { MobileNavigation, BottomNavigation } from "@/components/layout/MobileNavigation";
-export type { MobileNavigationProps, MobileNavSection, MobileNavItem, BottomNavigationProps, BottomNavItem } from "@/components/layout/MobileNavigation";
 
 // Page Sections
 export { Section, SectionGrid } from "@/components/sections/Section";

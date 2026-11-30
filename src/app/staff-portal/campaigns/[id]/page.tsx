@@ -114,7 +114,7 @@ const STATUS_COLORS: Record<string, string> = {
   draft: "bg-accent-100 text-accent-700 dark:bg-accent-900/20 dark:text-accent-300",
 };
 
-export default function AdminCampaignDetailPage() {
+export default function StaffCampaignDetailPage() {
   const params = useParams();
   const id = (params as { id: string }).id;
   const campaign = MOCK_CAMPAIGNS[id];
@@ -159,7 +159,7 @@ export default function AdminCampaignDetailPage() {
         imagePosition="none"
         cta={{
           label: "Back to Campaigns",
-          href: "/admin/campaigns",
+          href: "/staff-portal/campaigns",
         }}
       />
 
