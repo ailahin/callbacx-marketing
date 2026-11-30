@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getCurrentAdmin } from "@/lib/auth/current-admin";
 import { CampaignListClient } from "./CampaignListClient";
 
 export const metadata: Metadata = {
@@ -7,5 +8,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CampaignsPage() {
-  return <CampaignListClient />;
+  const { data: admin } = await getCurrentAdmin();
+  return (
+    <CampaignListClient
+      adminId={admin?.id ?? ""}
+      adminName={admin?.fullName ?? "Admin User"}
+    />
+  );
 }

@@ -436,17 +436,41 @@ export async function getStaffForAssignment(): Promise<{
 }> {
   const admin = createAdminClient();
 
+  // 1. Resolve role ids for staff-capable slugs
+  const { data: roles, error: rolesError } = await admin
+    .from("user_roles")
+    .select("id")
+    .in("slug", ["platform_admin", "moderator", "staff"]);
+
+  if (rolesError) {
+    return { data: [], error: rolesError.message };
+  }
+
+  const roleIds = (roles ?? []).map((r) => r.id);
+  if (roleIds.length === 0) {
+    return { data: [], error: null };
+  }
+
+  // 2. Resolve profile_ids that hold those roles
+  const { data: profileRoles, error: purError } = await admin
+    .from("profile_user_roles")
+    .select("profile_id")
+    .in("role_id", roleIds);
+
+  if (purError) {
+    return { data: [], error: purError.message };
+  }
+
+  const profileIds = (profileRoles ?? []).map((r) => r.profile_id);
+  if (profileIds.length === 0) {
+    return { data: [], error: null };
+  }
+
+  // 3. Fetch profiles
   const { data, error } = await admin
     .from("profiles")
     .select("id, full_name, email")
-    .in("id", (
-      admin
-        .from("profile_user_roles")
-        .select("profile_id")
-        .in("role_id", (
-          admin.from("user_roles").select("id").in("slug", ["platform_admin", "moderator", "staff"])
-        ))
-    ))
+    .in("id", profileIds)
     .order("full_name");
 
   if (error) {

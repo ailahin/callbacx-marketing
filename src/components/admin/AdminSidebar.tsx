@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   BarChart3,
@@ -10,7 +10,6 @@ import {
   Users,
   Settings,
   Shield,
-  Download,
   Mail,
   ListChecks,
   ChevronLeft,
@@ -70,6 +69,18 @@ const NAV_ITEMS = [
     icon: Settings,
     description: "Security & configuration",
   },
+  {
+    href: "/staff-portal/profile",
+    label: "Profile",
+    icon: Users,
+    description: "View and edit your profile",
+  },
+  {
+    href: "/staff-portal/security",
+    label: "Security",
+    icon: Shield,
+    description: "Password and session security",
+  },
 ];
 
 export function AdminSidebar({
@@ -79,7 +90,6 @@ export function AdminSidebar({
   userRole,
 }: AdminSidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
 
   return (
     <aside

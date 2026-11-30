@@ -107,9 +107,10 @@ interface Campaign {
 
 interface CampaignDetailClientProps {
   initialCampaign: Campaign;
+  adminId: string;
 }
 
-export function CampaignDetailClient({ initialCampaign }: CampaignDetailClientProps) {
+export function CampaignDetailClient({ initialCampaign, adminId }: CampaignDetailClientProps) {
   const router = useRouter();
   const [campaign, setCampaign] = React.useState<Campaign>(initialCampaign);
   const [showEditModal, setShowEditModal] = React.useState(false);
@@ -217,7 +218,7 @@ export function CampaignDetailClient({ initialCampaign }: CampaignDetailClientPr
   async function handleStatusChange(newStatus: string) {
     setUpdatingStatus(newStatus);
     try {
-      const result = await updateCampaignStatus(campaign.id, newStatus, "current-user-id");
+      const result = await updateCampaignStatus(campaign.id, newStatus, adminId);
       if (result.error) {
         setFormError(result.error);
       } else {

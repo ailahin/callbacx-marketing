@@ -133,7 +133,12 @@ interface EnquiriesClientState {
   stats: any;
 }
 
-export function EnquiriesClient() {
+interface EnquiriesClientProps {
+  adminId: string;
+  adminName: string;
+}
+
+export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
   const [state, setState] = React.useState<EnquiriesClientState>({
     infEnquiries: [],
     infLoading: true,
@@ -159,12 +164,28 @@ export function EnquiriesClient() {
   const pageSize = 25;
 
   React.useEffect(() => {
-    loadData();
+    loadData({
+      tab: state.activeTab,
+      searchQuery: state.searchQuery,
+      statusFilter: state.statusFilter,
+      priorityFilter: state.priorityFilter,
+      infPage: state.infPage,
+      brandPage: state.brandPage,
+    });
     loadStaff();
   }, []);
 
-  async function loadData() {
-    const tab = state.activeTab;
+  interface LoadDataParams {
+    tab: "influencer" | "brand";
+    searchQuery: string;
+    statusFilter: string;
+    priorityFilter: string;
+    infPage: number;
+    brandPage: number;
+  }
+
+  async function loadData(params: LoadDataParams) {
+    const { tab, searchQuery, statusFilter, priorityFilter, infPage, brandPage } = params;
     setState((prev) => ({
       ...prev,
       [tab === "influencer" ? "infLoading" : "brandLoading"]: true,
@@ -175,18 +196,18 @@ export function EnquiriesClient() {
       const [enquiriesResult, statsResult] = await Promise.all([
         tab === "influencer"
           ? listInfluencerEnquiries({
-              search: state.searchQuery,
-              status: state.statusFilter !== "all" ? state.statusFilter as EnquiryStatus : undefined,
-              priority: state.priorityFilter !== "all" ? state.priorityFilter as EnquiryPriority : undefined,
+              search: searchQuery,
+              status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
+              priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
               limit: pageSize,
-              offset: (tab === "influencer" ? state.infPage : state.brandPage - 1) * pageSize,
+              offset: (tab === "influencer" ? infPage : brandPage - 1) * pageSize,
             })
           : listBrandEnquiries({
-              search: state.searchQuery,
-              status: state.statusFilter !== "all" ? state.statusFilter as EnquiryStatus : undefined,
-              priority: state.priorityFilter !== "all" ? state.priorityFilter as EnquiryPriority : undefined,
+              search: searchQuery,
+              status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
+              priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
               limit: pageSize,
-              offset: (tab === "influencer" ? state.infPage : state.brandPage - 1) * pageSize,
+              offset: (tab === "influencer" ? infPage : brandPage - 1) * pageSize,
             }),
         getEnquiryStats(),
       ]);
@@ -239,7 +260,14 @@ export function EnquiriesClient() {
       infPage: 1,
       brandPage: 1,
     }));
-    loadData();
+    loadData({
+      tab: state.activeTab,
+      searchQuery: state.searchQuery,
+      statusFilter: state.statusFilter,
+      priorityFilter: state.priorityFilter,
+      infPage: 1,
+      brandPage: 1,
+    });
   }
 
   function handleFilterChange(filter: string) {
@@ -249,7 +277,14 @@ export function EnquiriesClient() {
       infPage: 1,
       brandPage: 1,
     }));
-    loadData();
+    loadData({
+      tab: state.activeTab,
+      searchQuery: state.searchQuery,
+      statusFilter: filter,
+      priorityFilter: state.priorityFilter,
+      infPage: 1,
+      brandPage: 1,
+    });
   }
 
   function handlePriorityChange(filter: string) {
@@ -259,7 +294,14 @@ export function EnquiriesClient() {
       infPage: 1,
       brandPage: 1,
     }));
-    loadData();
+    loadData({
+      tab: state.activeTab,
+      searchQuery: state.searchQuery,
+      statusFilter: state.statusFilter,
+      priorityFilter: filter,
+      infPage: 1,
+      brandPage: 1,
+    });
   }
 
   function handleTabChange(tab: "influencer" | "brand") {
@@ -272,7 +314,14 @@ export function EnquiriesClient() {
       statusFilter: "all",
       priorityFilter: "all",
     }));
-    loadData();
+    loadData({
+      tab,
+      searchQuery: "",
+      statusFilter: "all",
+      priorityFilter: "all",
+      infPage: 1,
+      brandPage: 1,
+    });
   }
 
   async function handleStatusChange(
@@ -286,15 +335,15 @@ export function EnquiriesClient() {
       if (enquiryType === "influencer") {
         const result = await updateInfluencerEnquiry(
           { id: enquiry.id, status: newStatus },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       } else {
         const result = await updateBrandEnquiry(
           { id: enquiry.id, status: newStatus },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       }
@@ -316,15 +365,15 @@ export function EnquiriesClient() {
       if (enquiryType === "influencer") {
         const result = await updateInfluencerEnquiry(
           { id: enquiry.id, priority: newPriority },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       } else {
         const result = await updateBrandEnquiry(
           { id: enquiry.id, priority: newPriority },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       }
@@ -346,15 +395,15 @@ export function EnquiriesClient() {
       if (enquiryType === "influencer") {
         const result = await updateInfluencerEnquiry(
           { id: enquiry.id, assigned_to: assignedTo },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       } else {
         const result = await updateBrandEnquiry(
           { id: enquiry.id, assigned_to: assignedTo },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       }
@@ -373,15 +422,15 @@ export function EnquiriesClient() {
       if (enquiryType === "influencer") {
         const result = await updateInfluencerEnquiry(
           { id: enquiry.id, note: note.trim() },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       } else {
         const result = await updateBrandEnquiry(
           { id: enquiry.id, note: note.trim() },
-          "current-user-id",
-          "Current User"
+          adminId,
+          adminName
         );
         if (result.error) throw new Error(result.error);
       }
@@ -411,16 +460,25 @@ export function EnquiriesClient() {
   }
 
   function handlePageChange(tab: "influencer" | "brand", delta: number) {
+    const currentPage = tab === "influencer" ? state.infPage : state.brandPage;
+    const currentTotal = tab === "influencer" ? state.infTotal : state.brandTotal;
+    const newPage = Math.max(1, Math.min(Math.ceil(currentTotal / pageSize), currentPage + delta));
+
     setState((prev) => {
       if (tab === "influencer") {
-        const newPage = Math.max(1, Math.min(Math.ceil(prev.infTotal / pageSize), prev.infPage + delta));
         return { ...prev, infPage: newPage };
       } else {
-        const newPage = Math.max(1, Math.min(Math.ceil(prev.brandTotal / pageSize), prev.brandPage + delta));
         return { ...prev, brandPage: newPage };
       }
     });
-    loadData();
+    loadData({
+      tab: state.activeTab,
+      searchQuery: state.searchQuery,
+      statusFilter: state.statusFilter,
+      priorityFilter: state.priorityFilter,
+      infPage: tab === "influencer" ? newPage : state.infPage,
+      brandPage: tab === "brand" ? newPage : state.brandPage,
+    });
   }
 
   const infStats = state.stats?.influencer ?? { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 };

@@ -73,10 +73,16 @@ const CONFIG_ITEMS: ConfigItem[] = [
 
 export default function StaffSettingsPage() {
   const [saved, setSaved] = React.useState(false);
+  const [csrfRegenerated, setCsrfRegenerated] = React.useState(false);
 
   const handleSave = () => {
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
+  };
+
+  const handleRegenerateCsrf = () => {
+    setCsrfRegenerated(true);
+    setTimeout(() => setCsrfRegenerated(false), 3000);
   };
 
   return (
@@ -166,16 +172,19 @@ export default function StaffSettingsPage() {
             )}
             <span>Save Configuration</span>
           </Button>
+          <span className="text-xs text-text-tertiary">Configuration is display-only; values are not persisted.</span>
           <Button
             variant="outline"
-            onClick={() => {
-              // Regenerate CSRF token
-              alert("CSRF token regenerated");
-            }}
+            onClick={handleRegenerateCsrf}
             className="flex items-center gap-2"
           >
             <RefreshCw className="h-4 w-4" /> Regenerate CSRF Token
           </Button>
+          {csrfRegenerated && (
+            <span className="text-xs text-success-600 dark:text-success-400 font-medium">
+              CSRF token rotated (display-only).
+            </span>
+          )}
           <Button
             variant="outline"
             onClick={() => {

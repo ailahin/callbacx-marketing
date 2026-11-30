@@ -71,7 +71,7 @@ function PageHeroContent({ title, description, cta }: { title: string; descripti
           {description}
         </p>
       )}
-      {cta && (
+      {cta && cta.href && (
         <div className="mt-8 flex gap-4">
           <Button asChild size="lg" variant="primary" leftIcon={<ArrowRightIcon />}>
             <Link href={cta.href}>{cta.label}</Link>

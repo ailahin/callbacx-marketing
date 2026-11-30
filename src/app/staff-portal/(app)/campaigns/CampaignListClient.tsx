@@ -88,7 +88,12 @@ interface Campaign {
   updated_at: string;
 }
 
-export function CampaignListClient() {
+interface CampaignListClientProps {
+  adminId: string;
+  adminName: string;
+}
+
+export function CampaignListClient({ adminId, adminName }: CampaignListClientProps) {
   const router = useRouter();
   const [campaigns, setCampaigns] = React.useState<Campaign[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -236,9 +241,7 @@ export function CampaignListClient() {
   async function handleStatusChange(id: string, newStatus: string) {
     setUpdatingStatus(id);
     try {
-      // Get current user ID from session - for now use a placeholder
-      // In real app, you'd get this from the session
-      const result = await updateCampaignStatus(id, newStatus, "current-user-id");
+      const result = await updateCampaignStatus(id, newStatus, adminId);
       if (result.error) {
         setError(result.error);
       } else {
@@ -295,6 +298,11 @@ export function CampaignListClient() {
         title="Campaign Management"
         description="Create, track, and manage all customer campaigns. Export data as Excel or PDF reports."
         imagePosition="none"
+        cta={{
+          label: "New Campaign",
+          href: "/staff-portal/campaigns/create",
+        }}
+        removeBottomPadding
       />
 
       {/* Stats Row */}
@@ -325,50 +333,58 @@ export function CampaignListClient() {
         />
       </div>
 
-      <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 shadow-sm dark:border-neutral-800">
-        <div className="border-b border-border-subtle dark:border-neutral-800 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <SectionTitle title="All Campaigns" textAlign="left" />
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full sm:w-auto">
-            <form onSubmit={handleSearch} className="relative w-full sm:w-72">
-              <Search className="h-4 w-4 absolute left-3 top-3.5 text-text-tertiary" />
-              <Input
-                type="search"
-                placeholder="Search campaigns…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-3 h-9 rounded-lg border border-border-subtle bg-input text-sm"
-                maxLength="100"
-              />
-            </form>
+      <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 shadow-sm dark:border-neutral-800 overflow-hidden">
+        <div className="border-b border-border-subtle dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/30 p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2">
+              <SectionTitle title="All Campaigns" textAlign="left" />
+            </div>
+
+            {/* Search + Filters */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <form onSubmit={handleSearch} className="relative w-full sm:w-80 md:w-96">
+                <Search className="h-4 w-4 absolute left-3 top-3.5 text-text-tertiary" />
+                <Input
+                  type="search"
+                  placeholder="Search campaigns…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 pr-3 h-9 rounded-lg border border-border-subtle bg-input text-sm"
+                  maxLength="100"
+                />
+              </form>
+
               <QuickFilter
                 filters={filteredStats}
                 activeFilter={activeFilter}
                 onFilterChange={handleFilterChange}
                 onClear={() => handleFilterChange("all")}
               />
+            </div>
+
+            {/* Actions - always visible */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <Button
                 onClick={() => setShowCreateModal(true)}
-                className="hidden sm:flex items-center gap-2"
+                className="flex items-center gap-2 w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium"
               >
                 <PlusIcon className="h-4 w-4" /> Create Campaign
               </Button>
-              <Button variant="outline" onClick={() => setShowCreateModal(true)} className="sm:hidden">
-                <PlusIcon className="h-4 w-4" />
-              </Button>
-              <ExportButton
-                data={campaigns.map((c) => ({
-                  id: c.id,
-                  title: c.title,
-                  status: c.status,
-                  brand: c.brand_name,
-                  budget: c.budget_total,
-                  currency: c.budget_currency,
-                  start_date: c.start_date,
-                  created_at: c.created_at,
-                }))}
-                filename="campaigns"
-              />
+              <div className="w-full sm:w-auto">
+                <ExportButton
+                  data={campaigns.map((c) => ({
+                    id: c.id,
+                    title: c.title,
+                    status: c.status,
+                    brand: c.brand_name,
+                    budget: c.budget_total,
+                    currency: c.budget_currency,
+                    start_date: c.start_date,
+                    created_at: c.created_at,
+                  }))}
+                  filename="campaigns"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -389,7 +405,7 @@ export function CampaignListClient() {
                   </span>
                 ),
               },
-              { key: "budget_total", label: "Budget", sortable: true, width: "120px", format: (v) => `${(v as any)?.budget_currency ?? "USD"} ${Number(v).toLocaleString()}` },
+              { key: "budget_total", label: "Budget", sortable: true, width: "120px", format: (v) => `${(v as { budget_currency?: string } | null)?.budget_currency ?? "USD"} ${Number(v as number).toLocaleString()}` },
               { key: "creator_count", label: "Creators", sortable: true, width: "90px", format: (v) => String(v) },
               { key: "application_count", label: "Applications", sortable: true, width: "110px", format: (v) => String(v) },
               { key: "start_date", label: "Start Date", sortable: true, width: "120px", format: (v) => v ? new Date(String(v)).toLocaleDateString() : "—" },
@@ -498,7 +514,7 @@ export function CampaignListClient() {
                   <label className="text-xs font-medium text-text-secondary uppercase tracking-wider">Status</label>
                   <select
                     value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value as CreateCampaignInput["status"] })}
                     className="flex w-full rounded-lg border border-border-subtle bg-input px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500"
                   >
                     {["draft", "pending_approval", "published"].map((s) => (

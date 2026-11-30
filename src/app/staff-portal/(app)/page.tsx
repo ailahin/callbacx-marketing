@@ -17,6 +17,7 @@ import {
 import { ShieldIcon, MailIcon, UsersIcon, PlayIcon, UserIcon, FileText } from "lucide-react";
 import { getCampaignStats } from "./campaigns/action";
 import { getEnquiryStats } from "./enquiries/action";
+import { getMonthlyPerformance } from "./reports/action";
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-accent-100 text-accent-700 dark:bg-accent-900/20 dark:text-accent-300",
@@ -80,8 +81,10 @@ export default function StaffPortalDashboardPage() {
   const router = useRouter();
   const [stats, setStats] = React.useState<DashboardStats>({ campaigns: null, enquiries: null });
   const [recentCampaigns, setRecentCampaigns] = React.useState<RecentCampaign[]>([]);
+  const [monthlyData, setMonthlyData] = React.useState<{ name: string; value: number }[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [enquiryWarning, setEnquiryWarning] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     loadDashboardData();
@@ -90,25 +93,56 @@ export default function StaffPortalDashboardPage() {
   async function loadDashboardData() {
     setLoading(true);
     setError(null);
+    setEnquiryWarning(null);
 
     try {
-      const [campaignStatsResult, enquiryStatsResult, campaignsResult] = await Promise.all([
-        getCampaignStats(),
-        getEnquiryStats(),
-        fetch("/api/admin/campaigns?limit=5").then((r) => r.json()),
-      ]);
+      const campaignStatsResult = await getCampaignStats();
 
-      if (campaignStatsResult.error) throw new Error(campaignStatsResult.error);
-      if (enquiryStatsResult.error) throw new Error(enquiryStatsResult.error);
+      // Enquiry stats are fetched independently — if they fail, keep campaign stats
+      // and show a warning instead of blocking the whole dashboard.
+      let enquiryStatsResult: { data: DashboardStats["enquiries"] | null; error: string | null } = { data: null, error: null };
+      try {
+        enquiryStatsResult = await getEnquiryStats();
+      } catch {
+        // handled below
+      }
+
+      if (campaignStatsResult.error) {
+        throw new Error(campaignStatsResult.error);
+      }
+
+      if (enquiryStatsResult.error) {
+        setEnquiryWarning(
+          `Enquiry stats unavailable: ${enquiryStatsResult.error}. Run \`npx supabase migration up\` and reload schema if tables are missing.`
+        );
+      }
+
+      // Monthly performance from real campaign data
+      let monthlyResult: { data: { name: string; value: number }[] | null } = { data: [] };
+      try {
+        monthlyResult = await getMonthlyPerformance();
+      } catch {
+        // fall back to empty
+      }
 
       setStats({
         campaigns: campaignStatsResult.data,
-        enquiries: enquiryStatsResult.data,
+        enquiries: enquiryStatsResult.data ?? null,
       });
 
-      // Parse recent campaigns from API response
-      if (campaignsResult.data) {
-        setRecentCampaigns(campaignsResult.data);
+      setMonthlyData(
+        monthlyResult.data?.map((m) => ({ name: m.name, value: m.spend })) ?? []
+      );
+
+      // Parse recent campaigns from API endpoint
+      try {
+        const campaignsResponse = await fetch("/api/admin/campaigns?limit=5");
+        const campaignsResult = await campaignsResponse.json();
+        if (campaignsResult.data) {
+          setRecentCampaigns(campaignsResult.data);
+        }
+      } catch {
+        // Recent campaigns API may not exist — that's OK.
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load dashboard data");
@@ -116,6 +150,26 @@ export default function StaffPortalDashboardPage() {
       setLoading(false);
     }
   }
+
+  const campaignStats = stats.campaigns ?? { total: 0, active: 0, draft: 0, completed: 0, totalBudget: 0 };
+  const enquiryStats = stats.enquiries ?? {
+    influencer: { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 },
+    brand: { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 },
+  };
+
+  const statusDistribution = [
+    { name: "Active", value: campaignStats.active },
+    { name: "Draft", value: campaignStats.draft },
+    { name: "Completed", value: campaignStats.completed },
+    { name: "Other", value: campaignStats.total - campaignStats.active - campaignStats.draft - campaignStats.completed },
+  ];
+
+  const filters = [
+    { label: "All", value: "all", count: campaignStats.total },
+    { label: "Active", value: "active", count: campaignStats.active },
+    { label: "Draft", value: "draft", count: campaignStats.draft },
+    { label: "Completed", value: "completed", count: campaignStats.completed },
+  ];
 
   if (loading) {
     return (
@@ -145,35 +199,6 @@ export default function StaffPortalDashboardPage() {
     );
   }
 
-  const campaignStats = stats.campaigns ?? { total: 0, active: 0, draft: 0, completed: 0, totalBudget: 0 };
-  const enquiryStats = stats.enquiries ?? {
-    influencer: { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 },
-    brand: { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 },
-  };
-
-  const statusDistribution = [
-    { name: "Active", value: campaignStats.active },
-    { name: "Draft", value: campaignStats.draft },
-    { name: "Completed", value: campaignStats.completed },
-    { name: "Other", value: campaignStats.total - campaignStats.active - campaignStats.draft - campaignStats.completed },
-  ];
-
-  const monthlyData = [
-    { name: "Jan", value: 12 },
-    { name: "Feb", value: 19 },
-    { name: "Mar", value: 15 },
-    { name: "Apr", value: 25 },
-    { name: "May", value: 22 },
-    { name: "Jun", value: 30 },
-  ];
-
-  const filters = [
-    { label: "All", value: "all", count: campaignStats.total },
-    { label: "Active", value: "active", count: campaignStats.active },
-    { label: "Draft", value: "draft", count: campaignStats.draft },
-    { label: "Completed", value: "completed", count: campaignStats.completed },
-  ];
-
   return (
     <div className="space-y-8">
       <PageHero
@@ -186,13 +211,17 @@ export default function StaffPortalDashboardPage() {
         }}
       />
 
+      {enquiryWarning && (
+        <div className="rounded-lg border border-warning-200 bg-warning-50 dark:bg-warning-900/10 p-4 text-warning-700 dark:text-warning-400">
+          {enquiryWarning}
+        </div>
+      )}
+
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
         <StatsCard
           title="Total Campaigns"
           value={campaignStats.total}
-          change={{ value: "+12% vs last month", positive: true }}
-          trend="up"
           icon={<FileText className="h-5 w-5" />}
           color="brand"
           subtitle="All campaigns"
@@ -200,8 +229,6 @@ export default function StaffPortalDashboardPage() {
         <StatsCard
           title="Active Campaigns"
           value={campaignStats.active}
-          change={{ value: "+3 this week", positive: true }}
-          trend="up"
           icon={<PlayIcon className="h-5 w-5" />}
           color="sage"
           subtitle="Currently running"
@@ -209,8 +236,6 @@ export default function StaffPortalDashboardPage() {
         <StatsCard
           title="Total Budget"
           value={`$${campaignStats.totalBudget.toLocaleString()}`}
-          change={{ value: "+8% vs last quarter", positive: true }}
-          trend="up"
           icon={<ShieldIcon className="h-5 w-5" />}
           color="accent"
           subtitle="Combined budgets"
@@ -218,8 +243,6 @@ export default function StaffPortalDashboardPage() {
         <StatsCard
           title="Completed"
           value={campaignStats.completed}
-          change={{ value: "+2 this month", positive: true }}
-          trend="up"
           icon={<UsersIcon className="h-5 w-5" />}
           color="neutral"
           subtitle="Delivered campaigns"
@@ -227,8 +250,6 @@ export default function StaffPortalDashboardPage() {
         <StatsCard
           title="Influencer Enquiries"
           value={enquiryStats.influencer.total}
-          change={{ value: `${enquiryStats.influencer.new} new`, positive: true }}
-          trend="up"
           icon={<UserIcon className="h-5 w-5" />}
           color="brand"
           subtitle={`${enquiryStats.influencer.new} awaiting review`}
@@ -236,8 +257,6 @@ export default function StaffPortalDashboardPage() {
         <StatsCard
           title="Brand Enquiries"
           value={enquiryStats.brand.total}
-          change={{ value: `${enquiryStats.brand.new} new`, positive: true }}
-          trend="up"
           icon={<MailIcon className="h-5 w-5" />}
           color="accent"
           subtitle={`${enquiryStats.brand.new} awaiting review`}
@@ -284,12 +303,20 @@ export default function StaffPortalDashboardPage() {
                     </span>
                   ),
                 },
-                { key: "budget_total", label: "Budget", sortable: true, width: "120px", format: (v) => `${(v as any)?.budget_currency ?? "USD"} ${Number(v).toLocaleString()}` },
+                { key: "budget_total", label: "Budget", sortable: true, width: "120px", format: (v) => `${(v as { budget_currency?: string } | null)?.budget_currency ?? "USD"} ${Number(v as number).toLocaleString()}` },
                 { key: "created_at", label: "Created", sortable: true, width: "120px", format: (v) => new Date(String(v)).toLocaleDateString() },
               ]}
-              data={recentCampaigns as unknown as Record<string, unknown>[]}
+              data={recentCampaigns.map((c) => ({
+                id: c.id,
+                title: c.title,
+                status: c.status,
+                brand: c.brand_name,
+                budget: c.budget_total,
+                currency: c.budget_currency,
+                created_at: c.created_at,
+              })) as Record<string, unknown>[]}
               onRowClick={(row) => {
-                router.push(`/staff-portal/campaigns/${row.id}`);
+                router.push(`/staff-portal/campaigns/${String(row.id)}`);
               }}
               emptyMessage="No recent campaigns"
             />
@@ -306,9 +333,16 @@ export default function StaffPortalDashboardPage() {
           </ChartCard>
           <ChartCard
             title="Monthly Activity"
-            subtitle="Campaigns created per month"
+            subtitle="Estimated campaign activity by month"
           >
-            <LineChart data={monthlyData} color="#4f46e5" />
+            <LineChart data={monthlyData.length > 0 ? monthlyData : [
+              { name: "May", value: 0 },
+              { name: "Jun", value: 0 },
+              { name: "Jul", value: 0 },
+              { name: "Aug", value: 0 },
+              { name: "Sep", value: 0 },
+              { name: "Oct", value: 0 },
+            ]} color="#4f46e5" />
           </ChartCard>
           <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-6 shadow-sm dark:border-neutral-800">
             <h3 className="text-sm font-semibold text-text-primary mb-3">Quick Actions</h3>
@@ -321,7 +355,7 @@ export default function StaffPortalDashboardPage() {
                 <UserIcon className="h-4 w-4 text-sage-600 dark:text-sage-400" />
                 Review Enquiries ({enquiryStats.influencer.new + enquiryStats.brand.new} new)
               </li>
-              <li className="flex items-center gap-2 p-2 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors cursor-pointer" onClick={() => router.push("/staff-portal/users")}>
+              <li className="flex items-center gap-2 p-2 rounded-lg hover:bg-neutral-50 dark:bg-neutral-800/50 transition-colors cursor-pointer" onClick={() => router.push("/staff-portal/users")}>
                 <ShieldIcon className="h-4 w-4 text-accent-600 dark:text-accent-400" />
                 Manage Users
               </li>
@@ -331,7 +365,7 @@ export default function StaffPortalDashboardPage() {
               </li>
             </ul>
           </div>
-          <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-6 shadow-sm dark:border-neutral-800">
+          <div className="rounded-2xl border border-border-subtle bg-neutral-50/50 dark:bg-neutral-800/30 p-6 dark:border-neutral-800">
             <h3 className="text-sm font-semibold text-text-primary mb-3">Sustainability</h3>
             <ul className="space-y-2 text-xs text-text-secondary">
               <li className="flex items-start gap-2">
@@ -348,7 +382,6 @@ export default function StaffPortalDashboardPage() {
               </li>
             </ul>
           </div>
-�
         </div>
       </div>
     </div>

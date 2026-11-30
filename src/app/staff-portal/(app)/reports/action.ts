@@ -63,7 +63,7 @@ export async function getCampaignReports(): Promise<{
       budget_total,
       budget_currency,
       brand:brands!campaigns_brand_id_fkey(name),
-      creator_count:campaign_creators(count),
+      creator_count:collaborations(count),
       application_count:campaign_applications(count),
       created_at
     `

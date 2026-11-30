@@ -91,7 +91,7 @@ export async function listStaffUsers(): Promise<{
   const { data: authUsers } = await supabase.auth.admin.listUsers();
 
   const users: StaffUser[] = (profiles ?? []).map((p: any) => {
-    const authUser = authUsers?.users?.find((u: any) => u.id === p.id);
+    const authUser = authUsers?.users?.find((u: any) => u.id === p.auth_user_id);
     return {
       id: p.id,
       auth_user_id: p.auth_user_id,

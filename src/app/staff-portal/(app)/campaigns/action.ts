@@ -130,7 +130,7 @@ export async function listCampaigns(filters: CampaignFilters = {}): Promise<{
       end_date,
       created_at,
       updated_at,
-      creator_count:campaign_creators(count),
+      creator_count:collaborations(count),
       application_count:campaign_applications(count)
     `,
       { count: "exact" }

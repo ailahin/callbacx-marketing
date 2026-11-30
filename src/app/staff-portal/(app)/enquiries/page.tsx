@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getCurrentAdmin } from "@/lib/auth/current-admin";
 import { EnquiriesClient } from "./EnquiriesClient";
 
 export const metadata: Metadata = {
@@ -6,6 +7,12 @@ export const metadata: Metadata = {
   description: "Manage influencer and brand enquiries - review, assign, and track enquiries.",
 };
 
-export default function EnquiriesPage() {
-  return <EnquiriesClient />;
+export default async function EnquiriesPage() {
+  const { data: admin } = await getCurrentAdmin();
+  return (
+    <EnquiriesClient
+      adminId={admin?.id ?? ""}
+      adminName={admin?.fullName ?? "Admin User"}
+    />
+  );
 }

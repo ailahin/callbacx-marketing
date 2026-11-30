@@ -2,6 +2,7 @@
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { ThemeInit } from "@/components/theme-init";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -70,12 +71,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        {/* Theme no-flash: applied before paint to avoid a flash of the wrong theme. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("callbacxmarketing-theme")||"system";var r=t==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;document.documentElement.setAttribute("data-theme",r);}catch(e){}})();`,
-          }}
-        />
+        <ThemeInit />
       </head>
 <body className="min-h-full flex flex-col bg-background text-text-primary" suppressHydrationWarning>
           <ThemeProvider
