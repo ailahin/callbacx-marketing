@@ -71,8 +71,11 @@ const emptyBrand = {
   company: "",
   email: "",
   website: "",
+  country: "",
+  industry: "",
   objectives: "",
   budget: "",
+  howDidYouHear: "",
   message: "",
   honeypot: "",
 };
@@ -141,6 +144,7 @@ export function ContactForm() {
   const [general, setGeneral] = React.useState(emptyGeneral);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [status, setStatus] = React.useState<"idle" | "submitting" | "success">("idle");
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   const switchType = (next: EnquiryType) => {
     setEnquiryType(next);
@@ -183,7 +187,7 @@ export function ContactForm() {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const honeypot =
       enquiryType === "brand" ? brand.honeypot : enquiryType === "influencer" ? influencer.honeypot : general.honeypot;
@@ -197,9 +201,72 @@ export function ContactForm() {
     if (Object.keys(next).length > 0) return;
 
     setStatus("submitting");
-    // TODO: POST to private admin portal with enquiryType label.
-    // payload = { enquiryType, ...(enquiryType === "brand" ? brand : enquiryType === "influencer" ? influencer : general) }
-    setTimeout(() => setStatus("success"), 800);
+    setSubmitError(null);
+    try {
+      if (enquiryType === "brand") {
+        const res = await fetch("/api/brand-enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            companyName: brand.company,
+            contactName: brand.fullName,
+            email: brand.email,
+            website: brand.website,
+            country: brand.country,
+            industry: brand.industry,
+            monthlyBudget: brand.budget,
+            campaignGoals: brand.objectives,
+            howDidYouHear: brand.howDidYouHear,
+            message: brand.message,
+            websiteHoneypot: brand.honeypot,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Failed to submit brand enquiry");
+        }
+      } else if (enquiryType === "influencer") {
+        const res = await fetch("/api/influencer-enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: influencer.fullName,
+            email: influencer.email,
+            country: influencer.country,
+            platform: influencer.platform,
+            profileLink: influencer.profileUrl,
+            otherLinks: influencer.otherLinks,
+            niche: influencer.niche,
+            audienceSize: influencer.audience,
+            about: influencer.about,
+            website: influencer.honeypot,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Failed to submit influencer enquiry");
+        }
+      } else {
+        const res = await fetch("/api/general-enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: general.fullName,
+            email: general.email,
+            message: general.message,
+            website: general.honeypot,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Failed to submit general enquiry");
+        }
+      }
+      setStatus("success");
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to submit enquiry");
+      setStatus("idle");
+    }
   };
 
   if (status === "success") {
@@ -229,6 +296,20 @@ export function ContactForm() {
           variant: "outline",
         }}
       />
+    );
+  }
+
+  if (submitError) {
+    return (
+      <div className="rounded-lg border border-error-200 bg-error-50 dark:bg-error-900/10 p-4 text-error-700 dark:text-error-400">
+        {submitError}
+        <button
+          onClick={() => setSubmitError(null)}
+          className="mt-3 text-sm underline hover:text-brand-600"
+        >
+          Try again
+        </button>
+      </div>
     );
   }
 

@@ -122,6 +122,28 @@ export interface PagedEnquiries<T> {
 // List influencer enquiries
 // ---------------------------------------------------------------------------
 
+/**
+ * Executes a ranged PostgREST query, retrying from offset 0 if the
+ * requested range is not satisfiable (e.g. after filtering reduces total count
+ * below the current page offset).
+ */
+async function rangedQuery<T>(
+  query: any,
+  offset: number,
+  limit: number
+): Promise<{ data: T[] | null; error: string | null; count: number | null }> {
+  let result = await query;
+  if (result.error && String(result.error?.message ?? "").includes("range not satisfiable")) {
+    // Retry from the first page
+    result = await query.range(0, limit - 1);
+  }
+  return {
+    data: result.data ?? null,
+    error: result.error?.message ?? null,
+    count: result.count ?? null,
+  };
+}
+
 export async function listInfluencerEnquiries(
   filters: EnquiryFilters = {}
 ): Promise<{
@@ -165,10 +187,10 @@ export async function listInfluencerEnquiries(
     query = query.eq("assigned_to", assigned_to);
   }
 
-  const { data, error, count } = await query;
+  const { data, error, count } = await rangedQuery(query, offset, limit);
 
   if (error) {
-    return { data: [], total: 0, error: error.message };
+    return { data: [], total: 0, error };
   }
 
   const enquiries: InfluencerEnquiry[] = (data ?? []).map((e: any) => ({
@@ -227,10 +249,10 @@ export async function listBrandEnquiries(
     query = query.eq("assigned_to", assigned_to);
   }
 
-  const { data, error, count } = await query;
+  const { data, error, count } = await rangedQuery(query, offset, limit);
 
   if (error) {
-    return { data: [], total: 0, error: error.message };
+    return { data: [], total: 0, error };
   }
 
   const enquiries: BrandEnquiry[] = (data ?? []).map((e: any) => ({

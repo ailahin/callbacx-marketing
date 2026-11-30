@@ -43,7 +43,7 @@ const NAV_ITEMS = [
     href: "/staff-portal/enquiries",
     label: "Enquiries",
     icon: Mail,
-    description: "Influencer & brand enquiries",
+    description: "Influencer, brand & general enquiries",
   },
   {
     href: "/staff-portal/users",

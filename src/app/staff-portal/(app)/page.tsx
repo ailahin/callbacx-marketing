@@ -158,17 +158,17 @@ export default function StaffPortalDashboardPage() {
   };
 
   const statusDistribution = [
-    { name: "Active", value: campaignStats.active },
-    { name: "Draft", value: campaignStats.draft },
-    { name: "Completed", value: campaignStats.completed },
-    { name: "Other", value: campaignStats.total - campaignStats.active - campaignStats.draft - campaignStats.completed },
+    { name: "Active", value: campaignStats?.active ?? 0 },
+    { name: "Draft", value: campaignStats?.draft ?? 0 },
+    { name: "Completed", value: campaignStats?.completed ?? 0 },
+    { name: "Other", value: Math.max(0, (campaignStats?.total ?? 0) - (campaignStats?.active ?? 0) - (campaignStats?.draft ?? 0) - (campaignStats?.completed ?? 0)) },
   ];
 
   const filters = [
-    { label: "All", value: "all", count: campaignStats.total },
-    { label: "Active", value: "active", count: campaignStats.active },
-    { label: "Draft", value: "draft", count: campaignStats.draft },
-    { label: "Completed", value: "completed", count: campaignStats.completed },
+    { label: "All", value: "all", count: campaignStats?.total ?? 0 },
+    { label: "Active", value: "active", count: campaignStats?.active ?? 0 },
+    { label: "Draft", value: "draft", count: campaignStats?.draft ?? 0 },
+    { label: "Completed", value: "completed", count: campaignStats?.completed ?? 0 },
   ];
 
   if (loading) {

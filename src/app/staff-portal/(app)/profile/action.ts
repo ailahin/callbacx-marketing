@@ -42,7 +42,6 @@ export async function getMyProfile(): Promise<{
       id,
       auth_user_id,
       full_name,
-      email,
       is_public,
       created_at,
       profile_user_roles (
@@ -73,7 +72,7 @@ export async function getMyProfile(): Promise<{
     data: {
       id: profile.id,
       fullName: profile.full_name,
-      email: profile.email,
+      email: session.user.email ?? null,
       authUserId: profile.auth_user_id,
       isPublic: profile.is_public,
       createdAt: profile.created_at,

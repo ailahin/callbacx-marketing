@@ -73,7 +73,6 @@ export async function listStaffUsers(): Promise<{
       id,
       auth_user_id,
       full_name,
-      email,
       is_public,
       created_at,
       profile_user_roles (
@@ -96,7 +95,7 @@ export async function listStaffUsers(): Promise<{
       id: p.id,
       auth_user_id: p.auth_user_id,
       full_name: p.full_name,
-      email: p.email,
+      email: authUser?.email ?? null,
       is_public: p.is_public,
       created_at: p.created_at,
       roles: p.profile_user_roles?.map((r: any) => r.user_roles).filter(Boolean) ?? [],

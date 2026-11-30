@@ -4,6 +4,19 @@ import * as React from "react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import {
+  LayoutDashboard,
+  FileText,
+  Mail,
+  Shield,
+  ListChecks,
+  BarChart3,
+  Settings,
+  Users,
+  LogOut,
+  X,
+  Menu,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminSidebar } from "./AdminSidebar";
 import { signOut } from "@/app/staff-portal/(auth)/login/action";

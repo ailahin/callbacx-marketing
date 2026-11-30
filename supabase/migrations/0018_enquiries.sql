@@ -2,6 +2,31 @@
 -- Enquiries from influencers and brands wanting to join the platform
 
 ------------------------------------------------------------
+-- enquiry_status enum
+------------------------------------------------------------
+
+create type public.enquiry_status as enum (
+  'new',           -- Just received
+  'reviewing',     -- Under review
+  'contacted',     -- Contacted the enquirer
+  'qualified',     -- Qualified as potential customer/creator
+  'converted',     -- Converted to brand/creator account
+  'spam',          -- Marked as spam
+  'archived'       -- Archived/no longer relevant
+);
+
+------------------------------------------------------------
+-- enquiry_priority enum
+------------------------------------------------------------
+
+create type public.enquiry_priority as enum (
+  'low',
+  'normal',
+  'high',
+  'urgent'
+);
+
+------------------------------------------------------------
 -- influencer_enquiries
 ------------------------------------------------------------
 
@@ -67,31 +92,6 @@ create index idx_brand_enquiries_email on public.brand_enquiries(email) where de
 create index idx_brand_enquiries_assigned on public.brand_enquiries(assigned_to) where deleted_at is null;
 create index idx_brand_enquiries_created on public.brand_enquiries(created_at desc) where deleted_at is null;
 create index idx_brand_enquiries_industry on public.brand_enquiries(industry) where deleted_at is null;
-
-------------------------------------------------------------
--- enquiry_status enum
-------------------------------------------------------------
-
-create type public.enquiry_status as enum (
-  'new',           -- Just received
-  'reviewing',     -- Under review
-  'contacted',     -- Contacted the enquirer
-  'qualified',     -- Qualified as potential customer/creator
-  'converted',     -- Converted to brand/creator account
-  'spam',          -- Marked as spam
-  'archived'       -- Archived/no longer relevant
-);
-
-------------------------------------------------------------
--- enquiry_priority enum
-------------------------------------------------------------
-
-create type public.enquiry_priority as enum (
-  'low',
-  'normal',
-  'high',
-  'urgent'
-);
 
 ------------------------------------------------------------
 -- Updated at triggers

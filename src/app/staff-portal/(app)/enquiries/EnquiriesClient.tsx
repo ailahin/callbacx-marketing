@@ -45,6 +45,7 @@ import {
   EnquiryStatus,
   EnquiryPriority,
 } from "./action";
+import type { GeneralEnquiry } from "@/lib/general-enquiries";
 
 const STATUS_COLORS: Record<string, string> = {
   new: "bg-brand-100 text-brand-700 dark:bg-brand-950/20 dark:text-brand-400",
@@ -103,6 +104,7 @@ const TYPE_OPTIONS = [
   { value: "all", label: "All Types" },
   { value: "influencer", label: "Influencers" },
   { value: "brand", label: "Brands" },
+  { value: "general", label: "General" },
 ];
 
 interface EnquiriesClientState {
@@ -118,15 +120,21 @@ interface EnquiriesClientState {
   brandError: string | null;
   brandTotal: number;
   brandPage: number;
+  // General enquiries
+  genEnquiries: GeneralEnquiry[];
+  genLoading: boolean;
+  genError: string | null;
+  genTotal: number;
+  genPage: number;
   // Filters
-  activeTab: "influencer" | "brand";
+  activeTab: "influencer" | "brand" | "general";
   searchQuery: string;
   statusFilter: string;
   priorityFilter: string;
   // Modals
   showDetailModal: boolean;
-  selectedEnquiry: (InfluencerEnquiry | BrandEnquiry) | null;
-  enquiryType: "influencer" | "brand" | null;
+  selectedEnquiry: (InfluencerEnquiry | BrandEnquiry | GeneralEnquiry) | null;
+  enquiryType: "influencer" | "brand" | "general" | null;
   // Assignment
   staff: Array<{ id: string; full_name: string; email: string }>;
   // Stats
@@ -150,6 +158,11 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
     brandError: null,
     brandTotal: 0,
     brandPage: 1,
+    genEnquiries: [],
+    genLoading: true,
+    genError: null,
+    genTotal: 0,
+    genPage: 1,
     activeTab: "influencer",
     searchQuery: "",
     statusFilter: "all",
@@ -171,73 +184,97 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: state.priorityFilter,
       infPage: state.infPage,
       brandPage: state.brandPage,
+      genPage: state.genPage,
     });
     loadStaff();
   }, []);
 
   interface LoadDataParams {
-    tab: "influencer" | "brand";
+    tab: "influencer" | "brand" | "general";
     searchQuery: string;
     statusFilter: string;
     priorityFilter: string;
     infPage: number;
     brandPage: number;
+    genPage: number;
   }
 
   async function loadData(params: LoadDataParams) {
-    const { tab, searchQuery, statusFilter, priorityFilter, infPage, brandPage } = params;
+    const { tab, searchQuery, statusFilter, priorityFilter, infPage, brandPage, genPage } = params;
     setState((prev) => ({
       ...prev,
-      [tab === "influencer" ? "infLoading" : "brandLoading"]: true,
-      [tab === "influencer" ? "infError" : "brandError"]: null,
+      [tab === "influencer" ? "infLoading" : tab === "brand" ? "brandLoading" : "genLoading"]: true,
+      [tab === "influencer" ? "infError" : tab === "brand" ? "brandError" : "genError"]: null,
     }));
 
     try {
-      const [enquiriesResult, statsResult] = await Promise.all([
-        tab === "influencer"
-          ? listInfluencerEnquiries({
-              search: searchQuery,
-              status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
-              priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
-              limit: pageSize,
-              offset: (tab === "influencer" ? infPage : brandPage - 1) * pageSize,
-            })
-          : listBrandEnquiries({
-              search: searchQuery,
-              status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
-              priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
-              limit: pageSize,
-              offset: (tab === "influencer" ? infPage : brandPage - 1) * pageSize,
-            }),
-        getEnquiryStats(),
-      ]);
+      if (tab === "general") {
+        const res = await fetch("/api/general-enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            search: searchQuery,
+            status: statusFilter !== "all" ? statusFilter : undefined,
+            priority: priorityFilter !== "all" ? priorityFilter : undefined,
+            limit: pageSize,
+            offset: (genPage - 1) * pageSize,
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to load general enquiries");
+        const data = await res.json();
+        setState((prev) => ({
+          ...prev,
+          genEnquiries: data.enquiries ?? [],
+          genTotal: data.total ?? 0,
+          genLoading: false,
+        }));
+      } else {
+        const [enquiriesResult, statsResult] = await Promise.all([
+          tab === "influencer"
+            ? listInfluencerEnquiries({
+                search: searchQuery,
+                status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
+                priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
+                limit: pageSize,
+                offset: (tab === "influencer" ? infPage : brandPage - 1) * pageSize,
+              })
+            : listBrandEnquiries({
+                search: searchQuery,
+                status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
+                priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
+                limit: pageSize,
+                offset: (tab === "influencer" ? infPage : brandPage - 1) * pageSize,
+              }),
+          getEnquiryStats(),
+        ]);
 
-      if (enquiriesResult.error) throw new Error(enquiriesResult.error);
+        if (enquiriesResult.error) throw new Error(enquiriesResult.error);
 
-      setState((prev) => {
-        if (tab === "influencer") {
-          return {
-            ...prev,
-            infEnquiries: enquiriesResult.data,
-            infTotal: enquiriesResult.total,
-            infLoading: false,
-            stats: statsResult.data,
-          };
-        } else {
-          return {
-            ...prev,
-            brandEnquiries: enquiriesResult.data,
-            brandTotal: enquiriesResult.total,
-            brandLoading: false,
-            stats: statsResult.data,
-          };
-        }
-      });
+        setState((prev) => {
+          if (tab === "influencer") {
+            return {
+              ...prev,
+              infEnquiries: enquiriesResult.data,
+              infTotal: enquiriesResult.total,
+              infLoading: false,
+              stats: statsResult.data,
+            };
+          } else {
+            return {
+              ...prev,
+              brandEnquiries: enquiriesResult.data,
+              brandTotal: enquiriesResult.total,
+              brandLoading: false,
+              stats: statsResult.data,
+            };
+          }
+        });
+      }
     } catch (err) {
       setState((prev) => ({
         ...prev,
-        [tab === "influencer" ? "infLoading" : "brandLoading"]: false,
-        [tab === "influencer" ? "infError" : "brandError"]: err instanceof Error ? err.message : "Failed to load enquiries",
+        [tab === "influencer" ? "infLoading" : tab === "brand" ? "brandLoading" : "genLoading"]: false,
+        [tab === "influencer" ? "infError" : tab === "brand" ? "brandError" : "genError"]: err instanceof Error ? err.message : "Failed to load enquiries",
       }));
     }
   }
@@ -267,6 +304,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: state.priorityFilter,
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
     });
   }
 
@@ -276,6 +314,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       statusFilter: filter,
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
     }));
     loadData({
       tab: state.activeTab,
@@ -284,6 +323,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: state.priorityFilter,
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
     });
   }
 
@@ -293,6 +333,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: filter,
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
     }));
     loadData({
       tab: state.activeTab,
@@ -301,15 +342,17 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: filter,
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
     });
   }
 
-  function handleTabChange(tab: "influencer" | "brand") {
+  function handleTabChange(tab: "influencer" | "brand" | "general") {
     setState((prev) => ({
       ...prev,
       activeTab: tab,
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
       searchQuery: "",
       statusFilter: "all",
       priorityFilter: "all",
@@ -321,6 +364,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: "all",
       infPage: 1,
       brandPage: 1,
+      genPage: 1,
     });
   }
 
@@ -441,7 +485,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
     }
   }
 
-  function openDetailModal(enquiry: InfluencerEnquiry | BrandEnquiry, type: "influencer" | "brand") {
+  function openDetailModal(enquiry: InfluencerEnquiry | BrandEnquiry | GeneralEnquiry, type: "influencer" | "brand" | "general") {
     setState((prev) => ({
       ...prev,
       showDetailModal: true,
@@ -459,16 +503,18 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
     }));
   }
 
-  function handlePageChange(tab: "influencer" | "brand", delta: number) {
-    const currentPage = tab === "influencer" ? state.infPage : state.brandPage;
-    const currentTotal = tab === "influencer" ? state.infTotal : state.brandTotal;
+  function handlePageChange(tab: "influencer" | "brand" | "general", delta: number) {
+    const currentPage = tab === "influencer" ? state.infPage : tab === "brand" ? state.brandPage : state.genPage;
+    const currentTotal = tab === "influencer" ? state.infTotal : tab === "brand" ? state.brandTotal : state.genTotal;
     const newPage = Math.max(1, Math.min(Math.ceil(currentTotal / pageSize), currentPage + delta));
 
     setState((prev) => {
       if (tab === "influencer") {
         return { ...prev, infPage: newPage };
-      } else {
+      } else if (tab === "brand") {
         return { ...prev, brandPage: newPage };
+      } else {
+        return { ...prev, genPage: newPage };
       }
     });
     loadData({
@@ -478,14 +524,16 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       priorityFilter: state.priorityFilter,
       infPage: tab === "influencer" ? newPage : state.infPage,
       brandPage: tab === "brand" ? newPage : state.brandPage,
+      genPage: tab === "general" ? newPage : state.genPage,
     });
   }
 
   const infStats = state.stats?.influencer ?? { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 };
   const brandStats = state.stats?.brand ?? { total: 0, new: 0, reviewing: 0, qualified: 0, converted: 0 };
+  const genStats = { total: state.genTotal, new: 0, reviewing: 0, qualified: 0, converted: 0 };
 
   const filteredStatusOptions = React.useMemo(() => {
-    const baseStats = state.activeTab === "influencer" ? infStats : brandStats;
+    const baseStats = state.activeTab === "influencer" ? infStats : state.activeTab === "brand" ? brandStats : genStats;
     return STATUS_OPTIONS.map((opt) => {
       if (opt.value === "all") return { ...opt, count: baseStats.total };
       if (opt.value === "new") return { ...opt, count: baseStats.new };
@@ -494,13 +542,13 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       if (opt.value === "converted") return { ...opt, count: baseStats.converted };
       return { ...opt, count: 0 };
     });
-  }, [state.activeTab, infStats, brandStats]);
+  }, [state.activeTab, infStats, brandStats, genStats]);
 
-  const currentEnquiries = state.activeTab === "influencer" ? state.infEnquiries : state.brandEnquiries;
-  const currentLoading = state.activeTab === "influencer" ? state.infLoading : state.brandLoading;
-  const currentError = state.activeTab === "influencer" ? state.infError : state.brandError;
-  const currentTotal = state.activeTab === "influencer" ? state.infTotal : state.brandTotal;
-  const currentPage = state.activeTab === "influencer" ? state.infPage : state.brandPage;
+  const currentEnquiries = state.activeTab === "influencer" ? state.infEnquiries : state.activeTab === "brand" ? state.brandEnquiries : state.genEnquiries;
+  const currentLoading = state.activeTab === "influencer" ? state.infLoading : state.activeTab === "brand" ? state.brandLoading : state.genLoading;
+  const currentError = state.activeTab === "influencer" ? state.infError : state.activeTab === "brand" ? state.brandError : state.genError;
+  const currentTotal = state.activeTab === "influencer" ? state.infTotal : state.activeTab === "brand" ? state.brandTotal : state.genTotal;
+  const currentPage = state.activeTab === "influencer" ? state.infPage : state.activeTab === "brand" ? state.brandPage : state.genPage;
   const totalPages = Math.ceil(currentTotal / pageSize) || 1;
 
   if (currentLoading && currentEnquiries.length === 0) {
@@ -539,26 +587,26 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
-          title={state.activeTab === "influencer" ? "Influencer Enquiries" : "Brand Enquiries"}
-          value={state.activeTab === "influencer" ? infStats.total : brandStats.total}
-          icon={state.activeTab === "influencer" ? <UserIcon className="h-5 w-5" /> : <ShieldIcon className="h-5 w-5" />}
+          title={state.activeTab === "influencer" ? "Influencer Enquiries" : state.activeTab === "brand" ? "Brand Enquiries" : "General Enquiries"}
+          value={state.activeTab === "influencer" ? infStats.total : state.activeTab === "brand" ? brandStats.total : genStats.total}
+          icon={state.activeTab === "influencer" ? <UserIcon className="h-5 w-5" /> : state.activeTab === "brand" ? <ShieldIcon className="h-5 w-5" /> : <MailIcon className="h-5 w-5" />}
           color="brand"
         />
         <StatsCard
           title="New"
-          value={state.activeTab === "influencer" ? infStats.new : brandStats.new}
+          value={state.activeTab === "influencer" ? infStats.new : state.activeTab === "brand" ? brandStats.new : 0}
           icon={<MailIcon className="h-5 w-5" />}
           color="brand"
         />
         <StatsCard
           title="Reviewing"
-          value={state.activeTab === "influencer" ? infStats.reviewing : brandStats.reviewing}
+          value={state.activeTab === "influencer" ? infStats.reviewing : state.activeTab === "brand" ? brandStats.reviewing : 0}
           icon={<UserPlus className="h-5 w-5" />}
           color="warning"
         />
         <StatsCard
           title="Qualified"
-          value={state.activeTab === "influencer" ? infStats.qualified : brandStats.qualified}
+          value={state.activeTab === "influencer" ? infStats.qualified : state.activeTab === "brand" ? brandStats.qualified : 0}
           icon={<MessageSquare className="h-5 w-5" />}
           color="sage"
         />
@@ -596,6 +644,20 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
               <ShieldIcon className="h-4 w-4 inline mr-2" />
               Brands ({brandStats.total})
             </button>
+            <button
+              role="tab"
+              aria-selected={state.activeTab === "general"}
+              onClick={() => handleTabChange("general")}
+              className={cn(
+                "flex-1 px-6 py-4 text-sm font-medium border-b-2 transition-colors",
+                state.activeTab === "general"
+                  ? "border-brand-600 text-brand-600 dark:text-brand-400"
+                  : "border-transparent text-text-secondary hover:text-text-primary"
+              )}
+            >
+              <MailIcon className="h-4 w-4 inline mr-2" />
+              General ({genStats.total})
+            </button>
           </nav>
         </div>
 
@@ -626,14 +688,26 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
                 onClear={() => handlePriorityChange("all")}
               />
               <ExportButton
-                data={currentEnquiries.map((e) => ({
-                  id: e.id,
-                  name: "name" in e ? e.name : e.company_name,
-                  email: e.email,
-                  status: e.status,
-                  priority: e.priority,
-                  created_at: e.created_at,
-                }))}
+                data={currentEnquiries.map((e) => {
+                  if (state.activeTab === "general") {
+                    return {
+                      id: e.id,
+                      name: e.fullName,
+                      email: e.email,
+                      status: "new",
+                      priority: "normal",
+                      created_at: e.createdAt,
+                    };
+                  }
+                  return {
+                    id: e.id,
+                    name: "name" in e ? e.name : e.company_name,
+                    email: e.email,
+                    status: e.status,
+                    priority: e.priority,
+                    created_at: e.created_at,
+                  };
+                })}
                 filename={`${state.activeTab}-enquiries`}
               />
             </div>
@@ -670,7 +744,7 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
                 },
                 { key: "assigned_name", label: "Assigned", sortable: true, width: "140px", format: (v) => v ?? "—" },
                 { key: "created_at", label: "Received", sortable: true, width: "130px", format: (v) => new Date(String(v)).toLocaleDateString() },
-              ] : [
+              ] : state.activeTab === "brand" ? [
                 { key: "company_name", label: "Company", sortable: true, width: "180px" },
                 { key: "contact_name", label: "Contact", sortable: true, width: "150px" },
                 { key: "email", label: "Email", sortable: true, width: "220px" },
@@ -698,6 +772,13 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
                   ),
                 },
                 { key: "assigned_name", label: "Assigned", sortable: true, width: "140px", format: (v) => v ?? "—" },
+                { key: "created_at", label: "Received", sortable: true, width: "130px", format: (v) => new Date(String(v)).toLocaleDateString() },
+              ] : [
+                { key: "fullName", label: "Name", sortable: true, width: "200px" },
+                { key: "email", label: "Email", sortable: true, width: "220px" },
+                { key: "message", label: "Message", sortable: true, width: "300px", format: (v) => String(v ?? "") },
+                { key: "status", label: "Status", sortable: true, width: "120px", format: () => <span className="text-xs text-text-secondary">new</span> },
+                { key: "priority", label: "Priority", sortable: true, width: "100px", format: () => <span className="text-xs text-text-secondary">normal</span> },
                 { key: "created_at", label: "Received", sortable: true, width: "130px", format: (v) => new Date(String(v)).toLocaleDateString() },
               ]}
               data={currentEnquiries as unknown as Record<string, unknown>[]}
@@ -773,8 +854,8 @@ function EnquiryDetailModal({
   onAssignmentChange,
   onAddNote,
 }: {
-  enquiry: InfluencerEnquiry | BrandEnquiry;
-  type: "influencer" | "brand";
+  enquiry: InfluencerEnquiry | BrandEnquiry | GeneralEnquiry;
+  type: "influencer" | "brand" | "general";
   staff: Array<{ id: string; full_name: string; email: string }>;
   onClose: () => void;
   onStatusChange: (enquiry: InfluencerEnquiry | BrandEnquiry, status: EnquiryStatus) => void;
@@ -785,21 +866,23 @@ function EnquiryDetailModal({
   const [noteText, setNoteText] = React.useState("");
 
   const isInfluencer = type === "influencer";
-  const e = enquiry as InfluencerEnquiry | BrandEnquiry;
+  const isBrand = type === "brand";
+  const isGeneral = type === "general";
+  const e = enquiry as InfluencerEnquiry | BrandEnquiry | GeneralEnquiry;
 
   const availableStatuses: EnquiryStatus[] = ["new", "reviewing", "contacted", "qualified", "converted", "spam", "archived"];
   const availablePriorities: EnquiryPriority[] = ["low", "normal", "high", "urgent"];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-6 shadow-xl dark:border-neutral-800" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-6 shadow-xl dark:border-neutral-800" onClick={(evt) => evt.stopPropagation()}>
         <div className="flex items-center justify-between mb-6 sticky top-0 bg-surface dark:bg-neutral-800 pb-4 z-10">
           <div>
             <h2 className="text-lg font-semibold text-text-primary">
-              {isInfluencer ? "Influencer" : "Brand"} Enquiry Detail
+              {isInfluencer ? "Influencer" : isBrand ? "Brand" : "General"} Enquiry Detail
             </h2>
             <p className="text-sm text-text-secondary">
-              {isInfluencer ? e.name : e.company_name} • {e.email}
+              {isGeneral ? e.fullName : isInfluencer ? e.name : e.company_name} • {e.email}
             </p>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-text-tertiary hover:text-text-primary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
@@ -816,7 +899,7 @@ function EnquiryDetailModal({
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
                   <dt className="text-xs font-medium text-text-tertiary uppercase tracking-wider">Name</dt>
-                  <dd className="text-text-primary mt-1">{isInfluencer ? e.name : e.contact_name}</dd>
+                  <dd className="text-text-primary mt-1">{isGeneral ? e.fullName : isInfluencer ? e.name : e.contact_name}</dd>
                 </div>
                 <div>
                   <dt className="text-xs font-medium text-text-tertiary uppercase tracking-wider">Email</dt>
@@ -852,7 +935,7 @@ function EnquiryDetailModal({
                     </div>
                   </>
                 )}
-                {!isInfluencer && (
+                {!isInfluencer && !isGeneral && (
                   <>
                     <div>
                       <dt className="text-xs font-medium text-text-tertiary uppercase tracking-wider">Company</dt>
@@ -890,7 +973,7 @@ function EnquiryDetailModal({
             {/* About / Message */}
             <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-6 shadow-sm dark:border-neutral-800">
               <h3 className="text-sm font-semibold text-text-primary mb-3">
-                {isInfluencer ? "About" : "Message"}
+                {isInfluencer ? "About" : isBrand ? "Message" : "Message"}
               </h3>
               <div className="prose prose-sm dark:prose-invert max-w-none text-text-secondary whitespace-pre-wrap">
                 {isInfluencer ? e.about : e.message}
@@ -898,7 +981,7 @@ function EnquiryDetailModal({
             </div>
 
             {/* Campaign Goals (Brand only) */}
-            {!isInfluencer && e.campaign_goals && (
+            {!isInfluencer && !isGeneral && e.campaign_goals && (
               <div className="rounded-2xl border border-border-subtle bg-surface dark:bg-neutral-800 p-6 shadow-sm dark:border-neutral-800">
                 <h3 className="text-sm font-semibold text-text-primary mb-3">Campaign Goals</h3>
                 <p className="text-text-secondary whitespace-pre-wrap">{e.campaign_goals}</p>

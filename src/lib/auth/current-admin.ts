@@ -29,7 +29,7 @@ export async function getCurrentAdmin(): Promise<{
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, full_name, email, auth_user_id")
+    .select("id, full_name, auth_user_id")
     .eq("id", session.user.id)
     .single();
 
@@ -58,7 +58,7 @@ export async function getCurrentAdmin(): Promise<{
     data: {
       id: profile.id,
       fullName: profile.full_name,
-      email: profile.email,
+      email: session.user.email ?? null,
       role: roleSlugs[0] ?? null,
       roles: roleSlugs,
     },

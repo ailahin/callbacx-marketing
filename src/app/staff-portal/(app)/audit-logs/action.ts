@@ -93,7 +93,7 @@ export async function listAuditLogs(
     .select(
       `
       *,
-      actor:profiles!audit_logs_actor_id_fkey(full_name, email)
+      actor:profiles!audit_logs_actor_id_fkey(full_name)
     `,
       { count: "exact" }
     )
@@ -160,7 +160,7 @@ export async function listAdminActivityLogs(
     .select(
       `
       *,
-      admin:profiles!admin_activity_logs_admin_id_fkey(full_name, email)
+      admin:profiles!admin_activity_logs_admin_id_fkey(full_name)
     `,
       { count: "exact" }
     )
