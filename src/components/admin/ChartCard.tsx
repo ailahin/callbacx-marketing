@@ -48,6 +48,61 @@ export function BarChart({
   if (data.length === 0) return null;
 
   const maxValue = Math.max(...data.map((d) => d.value));
+  
+  // Handle case when all values are 0
+  if (maxValue === 0) {
+    return (
+      <svg
+        width={data.length * 84}
+        height={height}
+        viewBox={`0 0 ${data.length * 84} ${height}`}
+        className="w-full h-full"
+        role="img"
+        aria-label="Bar chart"
+      >
+        {data.map((d, i) => {
+          const x = i * 84;
+          const y = height - 24;
+          return (
+            <g key={d.name}>
+              <rect
+                x={x}
+                y={y}
+                width={60}
+                height={4}
+                rx="4"
+                fill="#e5e7eb"
+              />
+              {showLabels && (
+                <text
+                  x={x + 30}
+                  y={y - 8}
+                  textAnchor="middle"
+                  fill="#6b7280"
+                  fontSize="11"
+                  fontWeight="600"
+                >
+                  {d.value}
+                </text>
+              )}
+              {showLabels && (
+                <text
+                  x={x + 30}
+                  y={height - 6}
+                  textAnchor="middle"
+                  fill="#9ca3af"
+                  fontSize="10"
+                >
+                  {d.name}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
   const barWidth = 60;
   const gap = 24;
   const chartWidth = data.length * (barWidth + gap) - gap;

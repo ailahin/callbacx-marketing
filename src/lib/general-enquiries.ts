@@ -24,6 +24,8 @@ export type GeneralEnquiryInput = z.infer<typeof generalEnquirySchema>;
 export interface GeneralEnquiry extends GeneralEnquiryInput {
   id: string;
   createdAt: string;
+  status?: string;
+  priority?: string;
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -86,21 +88,68 @@ export async function createGeneralEnquiry(
   return record;
 }
 
-export async function listGeneralEnquiries(): Promise<GeneralEnquiry[]> {
+export interface ListGeneralEnquiriesParams {
+  search?: string;
+  status?: string;
+  priority?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export async function listGeneralEnquiries(params: ListGeneralEnquiriesParams = {}): Promise<{ enquiries: GeneralEnquiry[]; total: number }> {
+  const { search, status, priority, limit = 25, offset = 0 } = params;
+
   if (supabaseConfigured()) {
     const { createClient } = await import("@supabase/supabase-js");
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL as string,
       process.env.SUPABASE_SERVICE_ROLE_KEY as string
     );
-    const { data, error } = await supabase
+
+    let query = supabase
       .from("contact_enquiries")
-      .select("*")
-      .order("created_at", { ascending: false });
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (search) {
+      query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,message.ilike.%${search}%`);
+    }
+    if (status) {
+      query = query.eq("status", status);
+    }
+    if (priority) {
+      query = query.eq("priority", priority);
+    }
+
+    const { data, error, count } = await query;
     if (error) throw new Error(error.message);
-    return (data ?? []) as GeneralEnquiry[];
+    return { enquiries: (data ?? []) as GeneralEnquiry[], total: count ?? 0 };
   }
-  return readFileStore();
+
+  // Fallback to file store with manual filtering
+  const all = await readFileStore();
+  let filtered = all;
+
+  if (search) {
+    const searchLower = search.toLowerCase();
+    filtered = filtered.filter(
+      (e) =>
+        e.fullName.toLowerCase().includes(searchLower) ||
+        e.email.toLowerCase().includes(searchLower) ||
+        e.message.toLowerCase().includes(searchLower)
+    );
+  }
+  if (status) {
+    filtered = filtered.filter((e) => e.status === status);
+  }
+  if (priority) {
+    filtered = filtered.filter((e) => e.priority === priority);
+  }
+
+  const total = filtered.length;
+  const enquiries = filtered.slice(offset, offset + limit);
+  return { enquiries, total };
 }
 
 /**

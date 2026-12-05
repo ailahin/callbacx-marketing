@@ -16,6 +16,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
+  // Check if this is a list request (has pagination params)
+  if (body && typeof body === "object" && ("limit" in body || "offset" in body || "search" in body || "status" in body || "priority" in body)) {
+    const { search, status, priority, limit = 25, offset = 0 } = body as {
+      search?: string;
+      status?: string;
+      priority?: string;
+      limit?: number;
+      offset?: number;
+    };
+
+    try {
+      const result = await listGeneralEnquiries({ search, status, priority, limit, offset });
+      return NextResponse.json(result);
+    } catch (err) {
+      console.error("Failed to load general enquiries:", err);
+      return NextResponse.json({ error: "Failed to load enquiries." }, { status: 500 });
+    }
+  }
+
+  // Otherwise treat as create request
   const parsed = generalEnquirySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -45,8 +65,8 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const enquiries = await listGeneralEnquiries();
-    return NextResponse.json({ enquiries });
+    const result = await listGeneralEnquiries();
+    return NextResponse.json(result);
   } catch (err) {
     console.error("Failed to load general enquiries:", err);
     return NextResponse.json({ error: "Failed to load enquiries." }, { status: 500 });

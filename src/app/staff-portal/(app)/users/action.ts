@@ -199,7 +199,6 @@ export async function createStaffUser(input: CreateUserInput): Promise<{
     id: authUser.user.id,
     auth_user_id: authUser.user.id,
     full_name: parsed.data.fullName,
-    email: parsed.data.email,
     is_public: false,
   });
 

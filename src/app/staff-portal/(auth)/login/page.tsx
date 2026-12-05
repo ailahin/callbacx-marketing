@@ -2,33 +2,35 @@
 
 import * as React from "react";
 import { signIn } from "./action";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Shield, Eye, EyeOff } from "lucide-react";
 
 export default function StaffLoginPage() {
-  const [formError, setFormError] = React.useState<string | null>(null);
-  const [submitting, setSubmitting] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [isPending, setIsPending] = React.useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError(null);
+    setIsPending(true);
 
-    const formData = new FormData(e.currentTarget as HTMLFormElement);
+    const formData = new FormData(e.currentTarget);
 
     try {
-      setSubmitting(true);
       const result = await signIn(formData);
       if (result?.error) {
         setFormError(result.error);
       }
     } catch (error) {
-      setFormError(
-        error instanceof Error ? error.message : "Sign-in failed."
-      );
+      if (isRedirectError(error)) {
+        throw error; // Re-throw redirect errors so Next.js can handle them
+      }
+      setFormError(error instanceof Error ? error.message : "Sign-in failed.");
     } finally {
-      setSubmitting(false);
+      setIsPending(false);
     }
   };
 
@@ -77,7 +79,7 @@ export default function StaffLoginPage() {
                 autoComplete="current-password"
                 placeholder="••••••••"
                 rightIcon={showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                onRightIconClick={() => setShowPassword((prev) => !prev)}
+                onRightIconClick={(e) => { e.preventDefault(); setShowPassword((prev) => !prev); }}
               />
             </div>
 
@@ -88,8 +90,8 @@ export default function StaffLoginPage() {
               </Alert>
             )}
 
-            <Button type="submit" disabled={submitting} className="w-full">
-              {submitting ? "Signing in…" : "Sign in"}
+            <Button type="submit" disabled={isPending} className="w-full">
+              {isPending ? "Signing in…" : "Sign in"}
             </Button>
           </form>
         </div>

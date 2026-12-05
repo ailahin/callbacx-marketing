@@ -40,7 +40,7 @@ const campaignFiltersSchema = z.object({
 });
 
 const createCampaignSchema = z.object({
-  brand_id: z.string().uuid("Valid brand ID required"),
+  brand_id: z.string().uuid("Valid brand ID required").optional(),
   title: z.string().trim().min(1, "Title is required").max(200),
   description: z.string().trim().optional(),
   brief: z.string().trim().optional(),
@@ -59,6 +59,17 @@ const createCampaignSchema = z.object({
   platform_requirements: z.array(z.string()).default([]),
   visibility: campaignVisibilitySchema.default("public"),
   approval_required: z.boolean().default(true),
+  
+  // Modern CRM fields
+  tags: z.array(z.string()).default([]),
+  internal_notes: z.string().trim().optional(),
+  manager_id: z.string().uuid().optional(), // assigned staff member
+  priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
+  source: z.enum(["inbound", "outbound", "referral", "renewal", "upsell"]).optional(),
+  expected_revenue: z.number().nonnegative().optional(),
+  probability: z.number().min(0).max(100).default(50), // % chance of closing
+  next_action_date: z.string().datetime().optional().nullable(),
+  next_action_notes: z.string().trim().optional(),
 });
 
 const updateCampaignSchema = createCampaignSchema.partial().extend({
