@@ -15,6 +15,8 @@ import {
   ChevronLeft,
   ChevronRight,
   LogOut,
+  CheckSquare,
+  UserPlus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/staff-portal/(auth)/login/action";
@@ -44,6 +46,18 @@ const NAV_ITEMS = [
     label: "Enquiries",
     icon: Mail,
     description: "Influencer, brand & general enquiries",
+  },
+  {
+    href: "/staff-portal/tasks",
+    label: "Tasks",
+    icon: CheckSquare,
+    description: "Assign and track team tasks",
+  },
+  {
+    href: "/staff-portal/contacts",
+    label: "Contacts",
+    icon: UserPlus,
+    description: "People you email — email, company, phone",
   },
   {
     href: "/staff-portal/users",

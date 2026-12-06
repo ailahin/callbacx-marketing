@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
-  title: "Our Services | Influencer Marketing Agency",
+  title: "Influencer Marketing Services | Callbacx (UGC, Seeding, Campaigns)",
   description:
     "Callbacx Marketing is a full-service influencer marketing agency. We help brands build meaningful partnerships with creators through strategic influencer sourcing, professional negotiation and complete campaign management.",
   openGraph: {

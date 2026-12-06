@@ -21,11 +21,11 @@ import {
 export const metadata: Metadata = {
   title: "For Brands | Influencer Marketing Agency",
   description:
-    "We connect your brand with the right influencers to increase visibility, build trust and reach relevant audiences. From finding creators to negotiating partnerships and managing campaigns, we handle the entire process.",
+    "Scroll-stopping creator campaigns without agency bloat. From UGC starter packs to full-scale influencer launches.",
   openGraph: {
     title: "For Brands | CALLBACX MARKETING",
     description:
-      "We connect your brand with the right influencers to increase visibility, build trust and reach relevant audiences. From finding creators to negotiating partnerships and managing campaigns, we handle the entire process.",
+      "Scroll-stopping creator campaigns without agency bloat. From UGC starter packs to full-scale influencer launches.",
     type: "website",
   },
 };
@@ -129,11 +129,21 @@ export default function ForBrandsPage() {
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <PageHero
-          title="Your Audience Is Out There. Let's Help You Reach Them."
-          description="We connect your brand with the right influencers to increase visibility, build trust and reach relevant audiences. From finding creators to negotiating partnerships and managing campaigns, we handle the entire process."
+          title="Scroll-Stopping Creator Campaigns Without the Agency Bloat."
+          description="From £500 UGC starter packs to full-scale influencer launches, we source, brief, contract, and manage vetted creators so your team gets ready-to-run ads in 14 days."
           imagePosition="none"
           removeBottomPadding
         />
+        <Section padding="md" id="cta-top">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button asChild size="lg" variant="primary">
+              <Link href="/contact">Book a 15-Min Discovery Call</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="#packages">View Starter Packages</Link>
+            </Button>
+          </div>
+        </Section>
 
         <Section padding="lg" id="benefits">
           <SectionTitle title="Why Brands Choose Callbacx" textAlign="center" />
@@ -181,6 +191,15 @@ export default function ForBrandsPage() {
             textAlign="center"
           />
           <ProcessSteps steps={howItWorks} orientation="vertical" className="mt-12" />
+        </Section>
+
+        <Section padding="lg" id="trust">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-900 dark:bg-emerald-950/30">
+            <h3 className="text-lg font-semibold text-emerald-800 dark:text-emerald-300">UK ASA &amp; CAP Code Compliant</h3>
+            <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
+              Every campaign strictly follows UK ASA &amp; CAP Code disclosure rules, protecting your brand from fines and reputation risk.
+            </p>
+          </div>
         </Section>
 
         <Section padding="lg" id="cta">

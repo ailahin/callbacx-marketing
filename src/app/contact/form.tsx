@@ -8,6 +8,9 @@ import {
   UserIcon,
   MailIcon,
   CheckIcon,
+  BuildingIcon,
+  Link2Icon,
+  TagIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +73,7 @@ const emptyBrand = {
   fullName: "",
   company: "",
   email: "",
+  phone: "",
   website: "",
   country: "",
   industry: "",
@@ -83,6 +87,7 @@ const emptyBrand = {
 const emptyInfluencer = {
   fullName: "",
   email: "",
+  phone: "",
   platform: "",
   profileUrl: "",
   niche: "",
@@ -94,48 +99,13 @@ const emptyInfluencer = {
 const emptyGeneral = {
   fullName: "",
   email: "",
+  phone: "",
+  company: "",
+  website: "",
+  subject: "",
   message: "",
   honeypot: "",
 };
-
-function BuildingIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"
-      />
-    </svg>
-  );
-}
-
-function TagIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M20.13 13.13l-7 7a2 2 0 01-2.83 0L3 12.83V4a1 1 0 011-1h8.83l7.3 7.3a2 2 0 010 2.83zM7.5 7.5h.01"
-      />
-    </svg>
-  );
-}
-
-function Link2Icon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M13.19 8.688a4 4 0 011.242 7.244l-4.5 4.5a4 4 0 01-5.656-5.656l1.91-1.91M10.81 15.312a4 4 0 01-1.242-7.244l4.5-4.5a4 4 0 015.656 5.656l-1.91 1.91"
-      />
-    </svg>
-  );
-}
 
 export function ContactForm() {
   const [enquiryType, setEnquiryType] = React.useState<EnquiryType>("general");
@@ -182,6 +152,7 @@ export function ContactForm() {
     if (!general.fullName.trim()) next.fullName = "Full name is required";
     if (!general.email.trim()) next.email = "Email address is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(general.email)) next.email = "Enter a valid email address";
+    if (!general.subject) next.subject = "Please select a subject";
     if (!general.message.trim()) next.message = "Message is required";
     else if (general.message.trim().length < 10) next.message = "Please tell us a bit more";
     return next;
@@ -211,6 +182,7 @@ export function ContactForm() {
             companyName: brand.company,
             contactName: brand.fullName,
             email: brand.email,
+            phone: brand.phone,
             website: brand.website,
             country: brand.country,
             industry: brand.industry,
@@ -232,6 +204,7 @@ export function ContactForm() {
           body: JSON.stringify({
             name: influencer.fullName,
             email: influencer.email,
+            phone: influencer.phone,
             country: influencer.country,
             platform: influencer.platform,
             profileLink: influencer.profileUrl,
@@ -247,23 +220,44 @@ export function ContactForm() {
           throw new Error(err.error || "Failed to submit influencer enquiry");
         }
       } else {
+        const payload = {
+          fullName: general.fullName,
+          email: general.email,
+          phone: general.phone,
+          company: general.company,
+          website: general.website,
+          subject: general.subject,
+          message: general.message,
+          honeypot: general.honeypot,
+        };
+        console.log("Submitting general enquiry:", payload);
         const res = await fetch("/api/general-enquiries", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName: general.fullName,
-            email: general.email,
-            message: general.message,
-            website: general.honeypot,
-          }),
+          body: JSON.stringify(payload),
         });
         if (!res.ok) {
           const err = await res.json();
+          console.error("API error:", err);
           throw new Error(err.error || "Failed to submit general enquiry");
         }
       }
       setStatus("success");
     } catch (err) {
+      // Surface field-specific validation errors returned by the API so the user
+      // knows exactly which field to fix, instead of a generic message.
+      const fields = (err as any)?.fields;
+      if (fields && typeof fields === "object") {
+        const flat: Record<string, string> = {};
+        Object.entries(fields as Record<string, unknown[]>).forEach(([key, value]) => {
+          if (Array.isArray(value) && value[0] && typeof (value[0] as any).message === "string") {
+            flat[key] = (value[0] as any).message;
+          }
+        });
+        if (Object.keys(flat).length > 0) {
+          setErrors({ ...errors, ...flat });
+        }
+      }
       setSubmitError(err instanceof Error ? err.message : "Failed to submit enquiry");
       setStatus("idle");
     }
@@ -417,6 +411,16 @@ export function ContactForm() {
             />
           </FormField>
 
+          <FormField label="Mobile number">
+            <Input
+              value={brand.phone}
+              onChange={(e) => setBrand({ ...brand, phone: e.target.value })}
+              placeholder="+44 7700 900000"
+              inputMode="tel"
+              autoComplete="tel"
+            />
+          </FormField>
+
           <FormField label="Website">
             <Input
               value={brand.website}
@@ -484,6 +488,16 @@ export function ContactForm() {
               error={errors.email}
               autoComplete="email"
               type="email"
+            />
+          </FormField>
+
+          <FormField label="Mobile number">
+            <Input
+              value={influencer.phone}
+              onChange={(e) => setInfluencer({ ...influencer, phone: e.target.value })}
+              placeholder="+44 7700 900000"
+              inputMode="tel"
+              autoComplete="tel"
             />
           </FormField>
 
@@ -566,6 +580,55 @@ export function ContactForm() {
               error={errors.email}
               autoComplete="email"
               type="email"
+            />
+          </FormField>
+
+          <FormField label="Mobile number">
+            <Input
+              value={general.phone}
+              onChange={(e) => setGeneral({ ...general, phone: e.target.value })}
+              placeholder="+44 7700 900000"
+              inputMode="tel"
+              autoComplete="tel"
+            />
+          </FormField>
+
+          <FormField label="Company">
+            <Input
+              value={general.company}
+              onChange={(e) => setGeneral({ ...general, company: e.target.value })}
+              placeholder="Acme Co."
+              leftIcon={<BuildingIcon className="h-4 w-4" />}
+              autoComplete="organization"
+            />
+          </FormField>
+
+          <FormField label="Website" error={errors.website}>
+            <Input
+              value={general.website}
+              onChange={(e) => setGeneral({ ...general, website: e.target.value })}
+              placeholder="acme.com"
+              leftIcon={<Link2Icon className="h-4 w-4" />}
+              inputMode="url"
+              error={errors.website}
+            />
+          </FormField>
+
+          <FormField label="Subject" required error={errors.subject}>
+            <Select
+              value={general.subject}
+              onChange={(e) => setGeneral({ ...general, subject: e.target.value })}
+              placeholder="Select a subject"
+              options={[
+                { value: "partnership", label: "Partnership / Business Development" },
+                { value: "press", label: "Press / Media" },
+                { value: "careers", label: "Careers / Jobs" },
+                { value: "support", label: "Technical Support" },
+                { value: "billing", label: "Billing / Payments" },
+                { value: "feedback", label: "Feedback / Suggestions" },
+                { value: "other", label: "Other" },
+              ]}
+              error={errors.subject}
             />
           </FormField>
 

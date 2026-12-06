@@ -19,11 +19,11 @@ import {
 export const metadata: Metadata = {
   title: "For Influencers | Influencer Marketing Agency",
   description:
-    "Your content deserves the right opportunities. We connect creators with brands that align with their niche, audience and values. Let us handle the outreach, negotiations and campaign coordination while you focus on creating great content.",
+    "Turn your content into consistent paid brand deals. Join the creator roster—free.",
   openGraph: {
     title: "For Influencers | CALLBACX MARKETING",
     description:
-      "Your content deserves the right opportunities. We connect creators with brands that align with their niche, audience and values. Let us handle the outreach, negotiations and campaign coordination while you focus on creating great content.",
+      "Turn your content into consistent paid brand deals. Join the creator roster—free.",
     type: "website",
   },
 };
@@ -141,11 +141,12 @@ export default function ForInfluencersPage() {
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <PageHero
-          title="Get Brand Deals Without Chasing Brands."
-          description="Your content deserves the right opportunities. We connect creators with brands that align with their niche, audience and values. Let us handle the outreach, negotiations and campaign coordination while you focus on creating great content."
+          title="Turn Your Content Into Consistent Paid Brand Deals."
+          description="Join our curated roster of UK & international creators. No cold pitching brands, no chasing late invoices—just clear briefs, creative freedom, and fast payouts."
           imagePosition="none"
           removeBottomPadding
         />
+        <Section padding="md" id="cta-top" className="hidden" />
 
         <Section padding="lg" id="benefits">
           <SectionTitle title="Why Influencers Work With Callbacx" textAlign="center" />

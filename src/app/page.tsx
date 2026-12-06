@@ -61,7 +61,7 @@ export const metadata: Metadata = {
 
   openGraph: {
 
-    title: "CALLBACX MARKETING | Influencer Marketing Agency",
+  title: "Influencer Marketing Agency | Callbacx (UGC & Creator Campaigns)",
 
     description: "CALLBACX MARKETING is a premium influencer marketing agency. We connect brands with the right influencers, develop and negotiate partnerships, and manage and measure influencer marketing campaigns.",
 

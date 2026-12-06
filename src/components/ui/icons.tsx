@@ -159,6 +159,30 @@ export function LinkIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
+export function BuildingIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
+    </svg>
+  );
+}
+
+export function Link2Icon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.19 8.688a4 4 0 011.242 7.244l-4.5 4.5a4 4 0 01-5.656-5.656l1.91-1.91M10.81 15.312a4 4 0 01-1.242-7.244l4.5-4.5a4 4 0 015.656 5.656l-1.91 1.91" />
+    </svg>
+  );
+}
+
+export function TagIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.13 13.13l-7 7a2 2 0 01-2.83 0L3 12.83V4a1 1 0 011-1h8.83l7.3 7.3a2 2 0 010 2.83zM7.5 7.5h.01" />
+    </svg>
+  );
+}
+
 export function ChevronRightIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

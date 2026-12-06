@@ -81,8 +81,21 @@ export async function createInfluencerEnquiry(
       process.env.NEXT_PUBLIC_SUPABASE_URL as string,
       process.env.SUPABASE_SERVICE_ROLE_KEY as string
     );
-    const { error } = await supabase.from("influencer_enquiries").insert(record);
+    const { data, error } = await supabase.from("influencer_enquiries").insert({
+      name: record.name,
+      email: record.email,
+      country: record.country,
+      platform: record.platform,
+      profile_link: record.profileLink,
+      other_links: record.otherLinks,
+      niche: record.niche,
+      audience_size: record.audienceSize,
+      about: record.about,
+    }).select("id, created_at").single();
     if (error) throw new Error(error.message);
+    // Use the database-generated id and created_at
+    record.id = data.id;
+    record.createdAt = data.created_at;
   } else {
     await appendFileStore(record);
   }

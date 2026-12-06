@@ -8,16 +8,18 @@ import { cn } from "@/lib/utils";
 import {
   listInfluencerEnquiries,
   listBrandEnquiries,
+  listGeneralEnquiries,
   updateInfluencerEnquiry,
   updateBrandEnquiry,
+  updateGeneralEnquiry,
   getEnquiryStats,
   getStaffForAssignment,
   InfluencerEnquiry,
   BrandEnquiry,
+  GeneralEnquiry,
   EnquiryStatus,
   EnquiryPriority,
 } from "./action";
-import type { GeneralEnquiry } from "@/lib/general-enquiries";
 import { EnquiriesTabSelector } from "./EnquiriesTabSelector";
 import { EnquiriesStatsRow } from "./EnquiriesStatsRow";
 import { EnquiriesToolbar } from "./EnquiriesToolbar";
@@ -179,23 +181,18 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
 
     try {
       if (tab === "general") {
-        const res = await fetch("/api/general-enquiries", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            search: searchQuery,
-            status: statusFilter !== "all" ? statusFilter : undefined,
-            priority: priorityFilter !== "all" ? priorityFilter : undefined,
-            limit: pageSize,
-            offset: (genPage - 1) * pageSize,
-          }),
+        const result = await listGeneralEnquiries({
+          search: searchQuery,
+          status: statusFilter !== "all" ? statusFilter as EnquiryStatus : undefined,
+          priority: priorityFilter !== "all" ? priorityFilter as EnquiryPriority : undefined,
+          limit: pageSize,
+          offset: (genPage - 1) * pageSize,
         });
-        if (!res.ok) throw new Error("Failed to load general enquiries");
-        const data = await res.json();
+        if (result.error) throw new Error(result.error);
         setState((prev) => ({
           ...prev,
-          genEnquiries: data.enquiries ?? [],
-          genTotal: data.total ?? 0,
+          genEnquiries: result.data,
+          genTotal: result.total,
           genLoading: false,
         }));
       } else {
@@ -353,11 +350,11 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
   }
 
   async function handleStatusChange(
-    enquiry: InfluencerEnquiry | BrandEnquiry,
+    enquiry: InfluencerEnquiry | BrandEnquiry | GeneralEnquiry,
     newStatus: EnquiryStatus
   ) {
     const enquiryType = state.enquiryType;
-    if (!enquiryType || enquiryType === "general") return;
+    if (!enquiryType) return;
 
     try {
       if (enquiryType === "influencer") {
@@ -367,8 +364,15 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
           adminName
         );
         if (result.error) throw new Error(result.error);
-      } else {
+      } else if (enquiryType === "brand") {
         const result = await updateBrandEnquiry(
+          { id: enquiry.id, status: newStatus },
+          adminId,
+          adminName
+        );
+        if (result.error) throw new Error(result.error);
+      } else {
+        const result = await updateGeneralEnquiry(
           { id: enquiry.id, status: newStatus },
           adminId,
           adminName
@@ -391,11 +395,11 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
   }
 
   async function handlePriorityChangeEnquiry(
-    enquiry: InfluencerEnquiry | BrandEnquiry,
+    enquiry: InfluencerEnquiry | BrandEnquiry | GeneralEnquiry,
     newPriority: EnquiryPriority
   ) {
     const enquiryType = state.enquiryType;
-    if (!enquiryType || enquiryType === "general") return;
+    if (!enquiryType) return;
 
     try {
       if (enquiryType === "influencer") {
@@ -405,8 +409,15 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
           adminName
         );
         if (result.error) throw new Error(result.error);
-      } else {
+      } else if (enquiryType === "brand") {
         const result = await updateBrandEnquiry(
+          { id: enquiry.id, priority: newPriority },
+          adminId,
+          adminName
+        );
+        if (result.error) throw new Error(result.error);
+      } else {
+        const result = await updateGeneralEnquiry(
           { id: enquiry.id, priority: newPriority },
           adminId,
           adminName
@@ -429,11 +440,11 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
   }
 
   async function handleAssignmentChange(
-    enquiry: InfluencerEnquiry | BrandEnquiry,
+    enquiry: InfluencerEnquiry | BrandEnquiry | GeneralEnquiry,
     assignedTo: string | null
   ) {
     const enquiryType = state.enquiryType;
-    if (!enquiryType || enquiryType === "general") return;
+    if (!enquiryType) return;
 
     try {
       if (enquiryType === "influencer") {
@@ -443,8 +454,15 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
           adminName
         );
         if (result.error) throw new Error(result.error);
-      } else {
+      } else if (enquiryType === "brand") {
         const result = await updateBrandEnquiry(
+          { id: enquiry.id, assigned_to: assignedTo },
+          adminId,
+          adminName
+        );
+        if (result.error) throw new Error(result.error);
+      } else {
+        const result = await updateGeneralEnquiry(
           { id: enquiry.id, assigned_to: assignedTo },
           adminId,
           adminName
@@ -462,13 +480,13 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
         genPage: state.genPage,
       });
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to assign");
+      alert(err instanceof Error ? err.message : "Failed to update assignment");
     }
   }
 
-  async function handleAddNote(enquiry: InfluencerEnquiry | BrandEnquiry, note: string) {
+  async function handleAddNote(enquiry: InfluencerEnquiry | BrandEnquiry | GeneralEnquiry, note: string) {
     const enquiryType = state.enquiryType;
-    if (!enquiryType || enquiryType === "general" || !note.trim()) return;
+    if (!enquiryType || !note.trim()) return;
 
     try {
       if (enquiryType === "influencer") {
@@ -478,8 +496,15 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
           adminName
         );
         if (result.error) throw new Error(result.error);
-      } else {
+      } else if (enquiryType === "brand") {
         const result = await updateBrandEnquiry(
+          { id: enquiry.id, note: note.trim() },
+          adminId,
+          adminName
+        );
+        if (result.error) throw new Error(result.error);
+      } else {
+        const result = await updateGeneralEnquiry(
           { id: enquiry.id, note: note.trim() },
           adminId,
           adminName
@@ -677,6 +702,9 @@ export function EnquiriesClient({ adminId, adminName }: EnquiriesClientProps) {
           onPriorityChange={handlePriorityChangeEnquiry}
           onAssignmentChange={handleAssignmentChange}
           onAddNote={handleAddNote}
+          adminId={adminId}
+          adminName={adminName}
+          enquiryEmail={state.selectedEnquiry.email}
         />
       )}
     </div>

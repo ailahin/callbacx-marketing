@@ -30,33 +30,37 @@ export function EnquiriesDataTable({
   const columns =
     activeTab === "influencer"
       ? [
-          { key: "name", label: "Name", sortable: true, width: "180px" },
-          { key: "email", label: "Email", sortable: true, width: "220px" },
-          { key: "platform", label: "Platform", sortable: true, width: "120px" },
-          { key: "niche", label: "Niche", sortable: true, width: "140px" },
-          { key: "status", label: "Status", sortable: true, width: "130px" },
-          { key: "priority", label: "Priority", sortable: true, width: "100px" },
-          { key: "assigned_name", label: "Assigned", sortable: true, width: "140px" },
-          { key: "created_at", label: "Received", sortable: true, width: "130px" },
+          { key: "name", label: "Name", sortable: true, width: "160px" },
+          { key: "email", label: "Email", sortable: true, width: "200px" },
+          { key: "platform", label: "Platform", sortable: true, width: "100px" },
+          { key: "niche", label: "Niche", sortable: true, width: "120px" },
+          { key: "status", label: "Status", sortable: true, width: "110px" },
+          { key: "priority", label: "Priority", sortable: true, width: "90px" },
+          { key: "assigned_name", label: "Assigned", sortable: true, width: "120px" },
+          { key: "created_at", label: "Received", sortable: true, width: "120px" },
         ]
       : activeTab === "brand"
         ? [
-            { key: "company_name", label: "Company", sortable: true, width: "180px" },
-            { key: "contact_name", label: "Contact", sortable: true, width: "150px" },
-            { key: "email", label: "Email", sortable: true, width: "220px" },
-            { key: "industry", label: "Industry", sortable: true, width: "140px" },
-            { key: "status", label: "Status", sortable: true, width: "130px" },
-            { key: "priority", label: "Priority", sortable: true, width: "100px" },
-            { key: "assigned_name", label: "Assigned", sortable: true, width: "140px" },
-            { key: "created_at", label: "Received", sortable: true, width: "130px" },
+            { key: "company_name", label: "Company", sortable: true, width: "160px" },
+            { key: "contact_name", label: "Contact", sortable: true, width: "130px" },
+            { key: "email", label: "Email", sortable: true, width: "200px" },
+            { key: "industry", label: "Industry", sortable: true, width: "120px" },
+            { key: "status", label: "Status", sortable: true, width: "110px" },
+            { key: "priority", label: "Priority", sortable: true, width: "90px" },
+            { key: "assigned_name", label: "Assigned", sortable: true, width: "120px" },
+            { key: "created_at", label: "Received", sortable: true, width: "120px" },
           ]
         : [
-            { key: "fullName", label: "Name", sortable: true, width: "200px" },
-            { key: "email", label: "Email", sortable: true, width: "220px" },
-            { key: "message", label: "Message", sortable: true, width: "300px" },
-            { key: "status", label: "Status", sortable: true, width: "120px" },
-            { key: "priority", label: "Priority", sortable: true, width: "100px" },
-            { key: "created_at", label: "Received", sortable: true, width: "130px" },
+            { key: "name", label: "Name", sortable: true, width: "140px" },
+            { key: "email", label: "Email", sortable: true, width: "200px" },
+            { key: "company", label: "Company", sortable: true, width: "140px" },
+            { key: "subject", label: "Subject", sortable: true, width: "140px" },
+            { key: "phone", label: "Phone", sortable: true, width: "140px" },
+            { key: "message", label: "Message", sortable: true, width: "250px" },
+            { key: "status", label: "Status", sortable: true, width: "110px" },
+            { key: "priority", label: "Priority", sortable: true, width: "90px" },
+            { key: "assigned_name", label: "Assigned", sortable: true, width: "120px" },
+            { key: "created_at", label: "Received", sortable: true, width: "120px" },
           ];
 
   return (
@@ -104,6 +108,10 @@ export function EnquiriesDataTable({
                     <span className="text-text-primary">
                       {new Date(String(row[col.key])).toLocaleDateString()}
                     </span>
+                  ) : col.key === "subject" && activeTab === "general" ? (
+                    <Badge variant="secondary" className="text-xs">
+                      {String(row[col.key] ?? "").replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
+                    </Badge>
                   ) : col.key === "message" && activeTab === "general" ? (
                     <span className="text-text-secondary max-w-xs truncate block">
                       {String(row[col.key] ?? "")}

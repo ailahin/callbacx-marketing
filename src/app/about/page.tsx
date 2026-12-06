@@ -10,10 +10,12 @@ import { SparklesIcon, MailIcon, GlobeIcon, TargetIcon, UsersIcon, ShieldIcon, T
 
 export const metadata: Metadata = {
   title: "About Us | CALLBACX MARKETING",
-  description: "CALLBACX MARKETING is an influencer marketing agency. Our team finds brands, finds influencers, negotiates deals, and manages campaigns by email.",
+  description:
+    "CALLBACX is a global influencer marketing agency connecting brands with vetted creators for UGC and influencer campaigns, managed end-to-end.",
   openGraph: {
     title: "About Us | CALLBACX MARKETING",
-    description: "CALLBACX MARKETING is an influencer marketing agency. Our team finds brands, finds influencers, negotiates deals, and manages campaigns by email.",
+    description:
+      "CALLBACX is a global influencer marketing agency connecting brands with vetted creators for UGC and influencer campaigns, managed end-to-end.",
     type: "website",
   },
 };
@@ -51,8 +53,8 @@ export default function AboutPage() {
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <PageHero
-          title="We Started Callbacx With One Belief."
-          description="Good products don't fail because they are bad. They fail because nobody saw them."
+          title="Callbacx is a global marketing agency that connects brands with creators."
+          description="We help brands scale with creator content and help creators earn through paid brand partnerships, managed end-to-end."
           imagePosition="none"
           cta={{ label: "Start a Campaign", href: "/contact" }}
         />
@@ -66,9 +68,9 @@ export default function AboutPage() {
           />
           <div className="mt-12 lg:mt-16 prose-lg text-text-secondary leading-relaxed max-w-3xl mx-auto space-y-6">
             <p>
-              CALLBACX MARKETING was built to make influencer marketing simpler, more transparent, and more human.
-              Too often, brand-influencer partnerships are complicated by mismatched expectations, unclear rights,
-              and opaque platforms that pit both sides against each other.
+              CALLBACX is a global marketing agency focused on influencer and UGC campaigns. We connect ambitious
+              brands with vetted creators, manage partnerships end-to-end, and deliver ready-to-run content and clear
+              reporting.
             </p>
             <p>
               We are an agency, not a marketplace. Our team finds brands, finds influencers, negotiates deals, and

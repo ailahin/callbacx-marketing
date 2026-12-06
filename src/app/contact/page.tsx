@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Big ideas start with a conversation. Get in touch with CALLBACX MARKETING for influencer marketing, brand partnerships and creator collaborations.",
   openGraph: {
-    title: "Contact Us | CALLBACX MARKETING",
+  title: "Contact Callbacx | Influencer & UGC Campaign Enquiries",
     description:
       "Big ideas start with a conversation. Get in touch with CALLBACX MARKETING for influencer marketing, brand partnerships and creator collaborations.",
     type: "website",

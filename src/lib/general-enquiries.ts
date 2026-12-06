@@ -14,9 +14,24 @@ import { z } from "zod";
 export const generalEnquirySchema = z.object({
   fullName: z.string().trim().min(1, "Full name is required"),
   email: z.string().trim().email("Enter a valid email address"),
+  phone: z.string().trim().optional().default(""),
+  company: z.string().trim().optional().default(""),
+  website: z.string().trim().optional().or(z.literal("")).default(""),
+  subject: z.enum(["partnership", "press", "careers", "support", "billing", "feedback", "other"], {
+    errorMap: () => ({ message: "Please select a subject" }),
+  }).optional().or(z.literal("")).transform(val => val === "" ? undefined : val),
+  how_did_you_hear: z.enum(["search", "social", "referral", "advertisement", "event", "other"], {
+    errorMap: () => ({ message: "Please select an option" }),
+  }).optional().or(z.literal("")).transform(val => val === "" ? undefined : val),
+  preferred_contact: z.enum(["email", "phone", "either"], {
+    errorMap: () => ({ message: "Please select an option" }),
+  }).optional().or(z.literal("")).transform(val => val === "" ? undefined : val),
+  best_time: z.enum(["morning", "afternoon", "evening", "anytime"], {
+    errorMap: () => ({ message: "Please select an option" }),
+  }).optional().or(z.literal("")).transform(val => val === "" ? undefined : val),
   message: z.string().trim().min(1, "Message is required"),
   // Honeypot — must be empty
-  website: z.string().optional().default(""),
+  honeypot: z.string().optional().default(""),
 });
 
 export type GeneralEnquiryInput = z.infer<typeof generalEnquirySchema>;
@@ -78,6 +93,13 @@ export async function createGeneralEnquiry(
     const { error } = await supabase.from("contact_enquiries").insert({
       name: record.fullName,
       email: record.email,
+      phone: record.phone,
+      company: record.company,
+      website: record.website,
+      subject: record.subject,
+      how_did_you_hear: record.how_did_you_hear,
+      preferred_contact: record.preferred_contact,
+      best_time: record.best_time,
       message: record.message,
     });
     if (error) throw new Error(error.message);
@@ -168,10 +190,19 @@ export async function sendGeneralEnquiryEmail(record: GeneralEnquiry): Promise<b
     ``,
     `Name: ${record.fullName}`,
     `Email: ${record.email}`,
+    record.phone ? `Phone: ${record.phone}` : undefined,
+    record.company ? `Company: ${record.company}` : undefined,
+    record.website ? `Website: ${record.website}` : undefined,
+    record.subject ? `Subject: ${record.subject}` : undefined,
+    record.how_did_you_hear ? `How did you hear: ${record.how_did_you_hear}` : undefined,
+    record.preferred_contact ? `Preferred contact: ${record.preferred_contact}` : undefined,
+    record.best_time ? `Best time: ${record.best_time}` : undefined,
     ``,
     `Message:`,
     record.message || "—",
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   try {
     const res = await fetch("https://api.resend.com/emails", {

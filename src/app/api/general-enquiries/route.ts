@@ -38,6 +38,7 @@ export async function POST(request: Request) {
   // Otherwise treat as create request
   const parsed = generalEnquirySchema.safeParse(body);
   if (!parsed.success) {
+    console.error("Validation failed:", parsed.error.flatten().fieldErrors);
     return NextResponse.json(
       { error: "Please check the form fields.", fields: parsed.error.flatten().fieldErrors },
       { status: 400 }
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   }
 
   // Honeypot: silently accept without storing if filled (bot).
-  if (parsed.data.website && parsed.data.website.trim()) {
+  if (parsed.data.honeypot && parsed.data.honeypot.trim()) {
     return NextResponse.json({ ok: true });
   }
 
